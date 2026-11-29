@@ -44,14 +44,9 @@ object LocalRepository {
         "صلاة الستار",
     )
 
-    // Part names present in the APK's res/values/strings.xml
-    val agpyaParts = listOf(
-        "مزمور",
-        "مزمور باكر",
-        "إنجيل باكر",
-        "الإنجيل",
-        "الصلوات",
-    )
+    // Real part titles per prayer, rebuilt from assets/agypa.orso
+    fun agpyaParts(prayerIndex: Int): List<String> =
+        AgpyaParts.byPrayer[prayerIndex] ?: AgpyaParts.byPrayer[0].orEmpty()
 
     val katamars = listOf(
         Reading("قطمارس الآحاد", "e_katamars_a7ad"),

@@ -36,6 +36,8 @@ fun AgpyaScreen(onPlay: (String) -> Unit) {
     var part by remember { mutableIntStateOf(0) }
     var prayerExpanded by remember { mutableStateOf(false) }
     var partExpanded by remember { mutableStateOf(false) }
+    val parts = LocalRepository.agpyaParts(prayer)
+    if (part >= parts.size) part = 0
 
     ScreenShell("صلوات الأجبية") {
         MenuPicker(
@@ -52,10 +54,10 @@ fun AgpyaScreen(onPlay: (String) -> Unit) {
             modifier = Modifier.padding(top = 12.dp),
         )
         MenuPicker(
-            label = LocalRepository.agpyaParts[part],
+            label = parts[part],
             expanded = partExpanded,
             onExpand = { partExpanded = it },
-            items = LocalRepository.agpyaParts,
+            items = parts,
             onSelect = { index -> part = index },
         )
 
@@ -71,9 +73,9 @@ fun AgpyaScreen(onPlay: (String) -> Unit) {
                 modifier = Modifier.weight(1f),
             ) {
                 Icon(Icons.Default.PlayArrow, contentDescription = "تشغيل")
-                Text(" ${LocalRepository.agpyaPrayers[prayer]} — ${LocalRepository.agpyaParts[part]}")
+                Text(" ${LocalRepository.agpyaPrayers[prayer]} — ${parts[part]}")
             }
-            IconButton(onClick = { if (part < LocalRepository.agpyaParts.lastIndex) part++ }) {
+            IconButton(onClick = { if (part < parts.lastIndex) part++ }) {
                 Icon(Icons.Default.ArrowForward, contentDescription = "التالي")
             }
         }

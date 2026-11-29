@@ -1,0 +1,10 @@
+package org.apache.http.auth;
+
+import java.security.Principal;
+
+/* JADX INFO: loaded from: classes6.dex */
+public interface Credentials {
+    String getPassword();
+
+    Principal getUserPrincipal();
+}

@@ -1,0 +1,87 @@
+package it.orsozoxi.android.orsonotes.models.adapters;
+
+import android.app.Activity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.TextView;
+import com.bumptech.glide.Glide;
+import it.orsozoxi.android.orsonotes.R;
+import it.orsozoxi.android.orsonotes.helpers.LogDelegate;
+import it.orsozoxi.android.orsonotes.helpers.date.DateHelper;
+import it.orsozoxi.android.orsonotes.models.Attachment;
+import it.orsozoxi.android.orsonotes.models.views.ExpandableHeightGridView;
+import it.orsozoxi.android.orsonotes.models.views.SquareImageView;
+import it.orsozoxi.android.orsonotes.utils.BitmapHelper;
+import it.orsozoxi.android.orsonotes.utils.date.DateUtils;
+import java.util.Collections;
+import java.util.List;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes5.dex */
+public class AttachmentAdapter extends BaseAdapter {
+    private List<Attachment> attachmentsList;
+    private LayoutInflater inflater;
+    private Activity mActivity;
+
+    public class AttachmentHolder {
+        SquareImageView image;
+        TextView text;
+
+        public AttachmentHolder() {
+        }
+    }
+
+    public AttachmentAdapter(Activity activity, List<Attachment> list, ExpandableHeightGridView expandableHeightGridView) {
+        this.mActivity = activity;
+        this.attachmentsList = list == null ? Collections.EMPTY_LIST : list;
+        this.inflater = (LayoutInflater) activity.getSystemService("layout_inflater");
+    }
+
+    @Override // android.widget.Adapter
+    public int getCount() {
+        return this.attachmentsList.size();
+    }
+
+    @Override // android.widget.Adapter
+    public Attachment getItem(int i) {
+        return this.attachmentsList.get(i);
+    }
+
+    @Override // android.widget.Adapter
+    public long getItemId(int i) {
+        return 0L;
+    }
+
+    @Override // android.widget.Adapter
+    public View getView(int i, View view, ViewGroup viewGroup) {
+        AttachmentHolder attachmentHolder;
+        LogDelegate.v("GridView called for position " + i);
+        Attachment attachment = this.attachmentsList.get(i);
+        if (view == null) {
+            view = this.inflater.inflate(R.layout.gridview_item, viewGroup, false);
+            attachmentHolder = new AttachmentHolder();
+            attachmentHolder.image = (SquareImageView) view.findViewById(R.id.gridview_item_picture);
+            attachmentHolder.text = (TextView) view.findViewById(R.id.gridview_item_text);
+            view.setTag(attachmentHolder);
+        } else {
+            attachmentHolder = (AttachmentHolder) view.getTag();
+        }
+        if (attachment.getMime_type() == null || !attachment.getMime_type().equals("audio/amr")) {
+            attachmentHolder.text.setVisibility(8);
+        } else {
+            String shortTime = attachment.getLength() > 0 ? DateHelper.formatShortTime(this.mActivity, attachment.getLength()) : DateUtils.getLocalizedDateTime(this.mActivity, attachment.getUri().getLastPathSegment().split("\\.")[0], "yyyyMMdd_HHmmss_SSS");
+            if (shortTime == null) {
+                shortTime = this.mActivity.getString(R.string.attachment);
+            }
+            attachmentHolder.text.setText(shortTime);
+            attachmentHolder.text.setVisibility(0);
+        }
+        if (attachment.getMime_type() != null && attachment.getMime_type().equals("file/*")) {
+            attachmentHolder.text.setText(attachment.getName());
+            attachmentHolder.text.setVisibility(0);
+        }
+        Glide.with(this.mActivity.getApplicationContext()).load(BitmapHelper.getThumbnailUri(this.mActivity, attachment)).into(attachmentHolder.image);
+        return view;
+    }
+}

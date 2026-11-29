@@ -1,0 +1,108 @@
+package com.ibm.icu.lang;
+
+import com.ibm.icu.impl.CharacterPropertiesImpl;
+import com.ibm.icu.impl.EmojiProps;
+import com.ibm.icu.text.UnicodeSet;
+import com.ibm.icu.util.CodePointMap;
+import com.ibm.icu.util.CodePointTrie;
+import com.ibm.icu.util.MutableCodePointTrie;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes4.dex */
+public final class CharacterProperties {
+    private static final UnicodeSet[] sets = new UnicodeSet[76];
+    private static final CodePointMap[] maps = new CodePointMap[27];
+
+    private CharacterProperties() {
+    }
+
+    public static final UnicodeSet getBinaryPropertySet(int i) {
+        UnicodeSet unicodeSetMakeSet;
+        if (i < 0 || 76 <= i) {
+            throw new IllegalArgumentException("" + i + " is not a constant for a UProperty binary property");
+        }
+        UnicodeSet[] unicodeSetArr = sets;
+        synchronized (unicodeSetArr) {
+            unicodeSetMakeSet = unicodeSetArr[i];
+            if (unicodeSetMakeSet == null) {
+                unicodeSetMakeSet = makeSet(i);
+                unicodeSetArr[i] = unicodeSetMakeSet;
+            }
+        }
+        return unicodeSetMakeSet;
+    }
+
+    public static final CodePointMap getIntPropertyMap(int i) {
+        CodePointMap codePointMapMakeMap;
+        if (i < 4096 || 4123 <= i) {
+            throw new IllegalArgumentException("" + i + " is not a constant for a UProperty int property");
+        }
+        CodePointMap[] codePointMapArr = maps;
+        synchronized (codePointMapArr) {
+            int i2 = i - 4096;
+            codePointMapMakeMap = codePointMapArr[i2];
+            if (codePointMapMakeMap == null) {
+                codePointMapMakeMap = makeMap(i);
+                codePointMapArr[i2] = codePointMapMakeMap;
+            }
+        }
+        return codePointMapMakeMap;
+    }
+
+    private static CodePointMap makeMap(int i) {
+        int i2 = i == 4106 ? 103 : 0;
+        MutableCodePointTrie mutableCodePointTrie = new MutableCodePointTrie(i2, i2);
+        UnicodeSet inclusionsForProperty = CharacterPropertiesImpl.getInclusionsForProperty(i);
+        int rangeCount = inclusionsForProperty.getRangeCount();
+        int i3 = i2;
+        int i4 = 0;
+        for (int i5 = 0; i5 < rangeCount; i5++) {
+            int rangeEnd = inclusionsForProperty.getRangeEnd(i5);
+            for (int rangeStart = inclusionsForProperty.getRangeStart(i5); rangeStart <= rangeEnd; rangeStart++) {
+                int intPropertyValue = UCharacter.getIntPropertyValue(rangeStart, i);
+                if (i3 != intPropertyValue) {
+                    if (i3 != i2) {
+                        mutableCodePointTrie.setRange(i4, rangeStart - 1, i3);
+                    }
+                    i4 = rangeStart;
+                    i3 = intPropertyValue;
+                }
+            }
+        }
+        if (i3 != 0) {
+            mutableCodePointTrie.setRange(i4, 1114111, i3);
+        }
+        CodePointTrie.Type type = (i == 4096 || i == 4101) ? CodePointTrie.Type.FAST : CodePointTrie.Type.SMALL;
+        int intPropertyMaxValue = UCharacter.getIntPropertyMaxValue(i);
+        return mutableCodePointTrie.buildImmutable(type, intPropertyMaxValue <= 255 ? CodePointTrie.ValueWidth.BITS_8 : intPropertyMaxValue <= 65535 ? CodePointTrie.ValueWidth.BITS_16 : CodePointTrie.ValueWidth.BITS_32);
+    }
+
+    private static UnicodeSet makeSet(int i) {
+        UnicodeSet unicodeSet = new UnicodeSet();
+        if (65 <= i && i <= 71) {
+            EmojiProps.INSTANCE.addStrings(i, unicodeSet);
+            if (i != 65 && i != 71) {
+                return unicodeSet.freeze();
+            }
+        }
+        UnicodeSet inclusionsForProperty = CharacterPropertiesImpl.getInclusionsForProperty(i);
+        int rangeCount = inclusionsForProperty.getRangeCount();
+        int i2 = -1;
+        for (int i3 = 0; i3 < rangeCount; i3++) {
+            int rangeEnd = inclusionsForProperty.getRangeEnd(i3);
+            for (int rangeStart = inclusionsForProperty.getRangeStart(i3); rangeStart <= rangeEnd; rangeStart++) {
+                if (UCharacter.hasBinaryProperty(rangeStart, i)) {
+                    if (i2 < 0) {
+                        i2 = rangeStart;
+                    }
+                } else if (i2 >= 0) {
+                    unicodeSet.add(i2, rangeStart - 1);
+                    i2 = -1;
+                }
+            }
+        }
+        if (i2 >= 0) {
+            unicodeSet.add(i2, 1114111);
+        }
+        return unicodeSet.freeze();
+    }
+}

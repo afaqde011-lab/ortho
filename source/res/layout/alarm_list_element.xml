@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="start" android:paddingLeft="5.0dp" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <CheckBox android:id="@id/checkBox_alarm_active" android:padding="5.0dp" android:focusable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <View android:id="@id/view1" android:background="#cccccc" android:paddingRight="10.0dp" android:layout_width="1.0dp" android:layout_height="match_parent" android:layout_marginLeft="10.0dp" android:layout_marginRight="10.0dp" />
+    <LinearLayout android:orientation="vertical" android:paddingTop="5.0dp" android:paddingBottom="5.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <TextView android:textAppearance="?android:textAppearanceMedium" android:id="@id/textView_alarm_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="5.0dp" android:layout_marginRight="5.0dp" />
+        <TextView android:textAppearance="?android:textAppearanceSmall" android:id="@id/textView_alarm_days" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="5.0dp" android:layout_marginRight="5.0dp" />
+    </LinearLayout>
+</LinearLayout>

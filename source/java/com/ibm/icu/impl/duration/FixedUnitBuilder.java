@@ -1,0 +1,33 @@
+package com.ibm.icu.impl.duration;
+
+/* JADX INFO: compiled from: BasicPeriodBuilderFactory.java */
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes4.dex */
+class FixedUnitBuilder extends PeriodBuilderImpl {
+    private TimeUnit unit;
+
+    FixedUnitBuilder(TimeUnit timeUnit, BasicPeriodBuilderFactory.Settings settings) {
+        super(settings);
+        this.unit = timeUnit;
+    }
+
+    public static FixedUnitBuilder get(TimeUnit timeUnit, BasicPeriodBuilderFactory.Settings settings) {
+        if (settings == null || (settings.effectiveSet() & (1 << timeUnit.ordinal)) == 0) {
+            return null;
+        }
+        return new FixedUnitBuilder(timeUnit, settings);
+    }
+
+    @Override // com.ibm.icu.impl.duration.PeriodBuilderImpl
+    protected Period handleCreate(long j, long j2, boolean z) {
+        TimeUnit timeUnit = this.unit;
+        if (timeUnit == null) {
+            return null;
+        }
+        return Period.at((float) (j / approximateDurationOf(timeUnit)), this.unit).inPast(z);
+    }
+
+    @Override // com.ibm.icu.impl.duration.PeriodBuilderImpl
+    protected PeriodBuilder withSettings(BasicPeriodBuilderFactory.Settings settings) {
+        return get(this.unit, settings);
+    }
+}

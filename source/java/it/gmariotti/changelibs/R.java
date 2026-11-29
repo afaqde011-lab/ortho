@@ -1,0 +1,119 @@
+package it.gmariotti.changelibs;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes5.dex */
+public final class R {
+
+    public static final class attr {
+        public static final int changeLogFileResourceId = 0x7f0400be;
+        public static final int changeLogFileResourceUrl = 0x7f0400bf;
+        public static final int layoutManager = 0x7f0402e6;
+        public static final int reverseLayout = 0x7f0404c1;
+        public static final int rowHeaderLayoutId = 0x7f0404c8;
+        public static final int rowLayoutId = 0x7f0404c9;
+        public static final int spanCount = 0x7f040511;
+        public static final int stackFromEnd = 0x7f04052d;
+
+        private attr() {
+        }
+    }
+
+    public static final class color {
+        public static final int chglib_background_default_divider_color = 0x7f06003d;
+        public static final int chglib_material_background_default_divider_color = 0x7f06003e;
+        public static final int chglib_material_color_text_1 = 0x7f06003f;
+        public static final int chglib_material_color_text_2 = 0x7f060040;
+        public static final int chglib_material_color_text_3 = 0x7f060041;
+
+        private color() {
+        }
+    }
+
+    public static final class dimen {
+        public static final int chglib_material_keyline1 = 0x7f070084;
+        public static final int chglib_material_list_fontsize = 0x7f070085;
+        public static final int chglib_material_list_suheader_fontsize = 0x7f070086;
+        public static final int chglib_material_minHeight = 0x7f070087;
+        public static final int item_touch_helper_max_drag_scroll_per_frame = 0x7f0700fe;
+        public static final int listPreferredItemHeightSmall = 0x7f070102;
+
+        private dimen() {
+        }
+    }
+
+    public static final class id {
+        public static final int chg_headerDate = 0x7f0900f9;
+        public static final int chg_headerVersion = 0x7f0900fa;
+        public static final int chg_row = 0x7f0900fb;
+        public static final int chg_rowheader = 0x7f0900fc;
+        public static final int chg_text = 0x7f0900fd;
+        public static final int chg_textbullet = 0x7f0900fe;
+        public static final int item_touch_helper_previous_elevation = 0x7f090204;
+
+        private id() {
+        }
+    }
+
+    public static final class integer {
+        public static final int font_textStyle_material_item = 0x7f0a0009;
+
+        private integer() {
+        }
+    }
+
+    public static final class layout {
+        public static final int changelogrow_layout = 0x7f0c0071;
+        public static final int changelogrow_material_layout = 0x7f0c0072;
+        public static final int changelogrowheader_layout = 0x7f0c0073;
+        public static final int changelogrowheader_material_layout = 0x7f0c0074;
+
+        private layout() {
+        }
+    }
+
+    public static final class raw {
+        public static final int changelog = 0x7f110000;
+
+        private raw() {
+        }
+    }
+
+    public static final class string {
+        public static final int changelog_header_version = 0x7f12008d;
+        public static final int changelog_internal_error_internet_connection = 0x7f12008e;
+        public static final int changelog_internal_error_parsing = 0x7f12008f;
+        public static final int changelog_row_bulletpoint = 0x7f120090;
+        public static final int changelog_row_prefix_bug = 0x7f120091;
+        public static final int changelog_row_prefix_improvement = 0x7f120092;
+        public static final int font_fontFamily_material_item = 0x7f1201c1;
+
+        private string() {
+        }
+    }
+
+    public static final class styleable {
+        public static final int ChangeLogListView_changeLogFileResourceId = 0x00000000;
+        public static final int ChangeLogListView_changeLogFileResourceUrl = 0x00000001;
+        public static final int ChangeLogListView_rowHeaderLayoutId = 0x00000002;
+        public static final int ChangeLogListView_rowLayoutId = 0x00000003;
+        public static final int RecyclerView_android_clipToPadding = 0x00000001;
+        public static final int RecyclerView_android_descendantFocusability = 0x00000002;
+        public static final int RecyclerView_android_orientation = 0x00000000;
+        public static final int RecyclerView_fastScrollEnabled = 0x00000003;
+        public static final int RecyclerView_fastScrollHorizontalThumbDrawable = 0x00000004;
+        public static final int RecyclerView_fastScrollHorizontalTrackDrawable = 0x00000005;
+        public static final int RecyclerView_fastScrollVerticalThumbDrawable = 0x00000006;
+        public static final int RecyclerView_fastScrollVerticalTrackDrawable = 0x00000007;
+        public static final int RecyclerView_layoutManager = 0x00000008;
+        public static final int RecyclerView_reverseLayout = 0x00000009;
+        public static final int RecyclerView_spanCount = 0x0000000a;
+        public static final int RecyclerView_stackFromEnd = 0x0000000b;
+        public static final int[] ChangeLogListView = {2130968766, 2130968767, 2130969800, 2130969801};
+        public static final int[] RecyclerView = {android.R.attr.orientation, android.R.attr.clipToPadding, android.R.attr.descendantFocusability, 2130969138, 2130969139, 2130969140, 2130969141, 2130969142, 2130969318, 2130969793, 2130969873, 2130969901};
+
+        private styleable() {
+        }
+    }
+
+    private R() {
+    }
+}

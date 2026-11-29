@@ -1,0 +1,32 @@
+package com.huawei.hms.framework.common;
+
+import android.content.Context;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes4.dex */
+public class ContextHolder {
+    private static final String TAG = "ContextHolder";
+    private static Context sAppContext;
+    private static Context sKitContext;
+
+    public static Context getAppContext() {
+        return sAppContext;
+    }
+
+    public static Context getKitContext() {
+        return sKitContext;
+    }
+
+    public static Context getResourceContext() {
+        return getKitContext() != null ? getKitContext() : getAppContext();
+    }
+
+    public static void setAppContext(Context context) {
+        CheckParamUtils.checkNotNull(context, "sAppContext == null");
+        sAppContext = context.getApplicationContext();
+    }
+
+    public static void setKitContext(Context context) {
+        CheckParamUtils.checkNotNull(context, "sKitContext == null");
+        sKitContext = context;
+    }
+}

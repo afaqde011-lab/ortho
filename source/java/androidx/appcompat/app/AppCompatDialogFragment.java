@@ -1,0 +1,35 @@
+package androidx.appcompat.app;
+
+import android.app.Dialog;
+import android.os.Bundle;
+import androidx.fragment.app.DialogFragment;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes.dex */
+public class AppCompatDialogFragment extends DialogFragment {
+    public AppCompatDialogFragment() {
+    }
+
+    public AppCompatDialogFragment(int i) {
+        super(i);
+    }
+
+    public Dialog onCreateDialog(Bundle bundle) {
+        return new AppCompatDialog(getContext(), getTheme());
+    }
+
+    public void setupDialog(Dialog dialog, int i) {
+        if (!(dialog instanceof AppCompatDialog)) {
+            super.setupDialog(dialog, i);
+            return;
+        }
+        AppCompatDialog appCompatDialog = (AppCompatDialog) dialog;
+        if (i != 1 && i != 2) {
+            if (i != 3) {
+                return;
+            } else {
+                dialog.getWindow().addFlags(24);
+            }
+        }
+        appCompatDialog.supportRequestWindowFeature(1);
+    }
+}

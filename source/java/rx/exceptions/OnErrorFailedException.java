@@ -1,0 +1,14 @@
+package rx.exceptions;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes6.dex */
+public class OnErrorFailedException extends RuntimeException {
+    private static final long serialVersionUID = -419289748403337611L;
+
+    public OnErrorFailedException(String str, Throwable th) {
+        super(str, th);
+    }
+
+    public OnErrorFailedException(Throwable th) {
+        super(th.getMessage(), th);
+    }
+}

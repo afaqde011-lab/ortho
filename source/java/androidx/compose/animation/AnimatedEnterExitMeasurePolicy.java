@@ -1,0 +1,174 @@
+package androidx.compose.animation;
+
+import androidx.compose.ui.layout.IntrinsicMeasurable;
+import androidx.compose.ui.layout.IntrinsicMeasureScope;
+import androidx.compose.ui.layout.Measurable;
+import androidx.compose.ui.layout.MeasurePolicy;
+import androidx.compose.ui.layout.MeasureResult;
+import androidx.compose.ui.layout.MeasureScope;
+import androidx.compose.ui.layout.Placeable;
+import androidx.compose.ui.unit.IntSize;
+import java.util.ArrayList;
+import java.util.List;
+import kotlin.Metadata;
+import kotlin.Unit;
+import kotlin.collections.CollectionsKt;
+import kotlin.jvm.functions.Function1;
+
+/* JADX INFO: compiled from: AnimatedVisibility.kt */
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes.dex */
+@Metadata(d1 = {"\u0000F\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0010\u000b\n\u0002\b\u0007\n\u0002\u0010\b\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010 \n\u0002\u0018\u0002\n\u0002\b\u0004\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0005\b\u0002\u0018\u00002\u00020\u0001B\r\u0012\u0006\u0010\u0002\u001a\u00020\u0003¢\u0006\u0002\u0010\u0004J\"\u0010\r\u001a\u00020\u000e*\u00020\u000f2\f\u0010\u0010\u001a\b\u0012\u0004\u0012\u00020\u00120\u00112\u0006\u0010\u0013\u001a\u00020\u000eH\u0016J\"\u0010\u0014\u001a\u00020\u000e*\u00020\u000f2\f\u0010\u0010\u001a\b\u0012\u0004\u0012\u00020\u00120\u00112\u0006\u0010\u0015\u001a\u00020\u000eH\u0016J,\u0010\u0016\u001a\u00020\u0017*\u00020\u00182\f\u0010\u0010\u001a\b\u0012\u0004\u0012\u00020\u00190\u00112\u0006\u0010\u001a\u001a\u00020\u001bH\u0016ø\u0001\u0000¢\u0006\u0004\b\u001c\u0010\u001dJ\"\u0010\u001e\u001a\u00020\u000e*\u00020\u000f2\f\u0010\u0010\u001a\b\u0012\u0004\u0012\u00020\u00120\u00112\u0006\u0010\u0013\u001a\u00020\u000eH\u0016J\"\u0010\u001f\u001a\u00020\u000e*\u00020\u000f2\f\u0010\u0010\u001a\b\u0012\u0004\u0012\u00020\u00120\u00112\u0006\u0010\u0015\u001a\u00020\u000eH\u0016R\u001a\u0010\u0005\u001a\u00020\u0006X\u0086\u000e¢\u0006\u000e\n\u0000\u001a\u0004\b\u0007\u0010\b\"\u0004\b\t\u0010\nR\u0011\u0010\u0002\u001a\u00020\u0003¢\u0006\b\n\u0000\u001a\u0004\b\u000b\u0010\f\u0082\u0002\u0007\n\u0005\b¡\u001e0\u0001¨\u0006 "}, d2 = {"Landroidx/compose/animation/AnimatedEnterExitMeasurePolicy;", "Landroidx/compose/ui/layout/MeasurePolicy;", "scope", "Landroidx/compose/animation/AnimatedVisibilityScopeImpl;", "(Landroidx/compose/animation/AnimatedVisibilityScopeImpl;)V", "hasLookaheadOccurred", "", "getHasLookaheadOccurred", "()Z", "setHasLookaheadOccurred", "(Z)V", "getScope", "()Landroidx/compose/animation/AnimatedVisibilityScopeImpl;", "maxIntrinsicHeight", "", "Landroidx/compose/ui/layout/IntrinsicMeasureScope;", "measurables", "", "Landroidx/compose/ui/layout/IntrinsicMeasurable;", "width", "maxIntrinsicWidth", "height", "measure", "Landroidx/compose/ui/layout/MeasureResult;", "Landroidx/compose/ui/layout/MeasureScope;", "Landroidx/compose/ui/layout/Measurable;", "constraints", "Landroidx/compose/ui/unit/Constraints;", "measure-3p2s80s", "(Landroidx/compose/ui/layout/MeasureScope;Ljava/util/List;J)Landroidx/compose/ui/layout/MeasureResult;", "minIntrinsicHeight", "minIntrinsicWidth", "animation"}, k = 1, mv = {1, 9, 0}, xi = androidx.appcompat.R.styleable.AppCompatTheme_checkboxStyle)
+final class AnimatedEnterExitMeasurePolicy implements MeasurePolicy {
+    private boolean hasLookaheadOccurred;
+    private final AnimatedVisibilityScopeImpl scope;
+
+    public AnimatedEnterExitMeasurePolicy(AnimatedVisibilityScopeImpl animatedVisibilityScopeImpl) {
+        this.scope = animatedVisibilityScopeImpl;
+    }
+
+    public final boolean getHasLookaheadOccurred() {
+        return this.hasLookaheadOccurred;
+    }
+
+    public final AnimatedVisibilityScopeImpl getScope() {
+        return this.scope;
+    }
+
+    @Override // androidx.compose.ui.layout.MeasurePolicy
+    public int maxIntrinsicHeight(IntrinsicMeasureScope intrinsicMeasureScope, List<? extends IntrinsicMeasurable> list, int i) {
+        if (list.isEmpty()) {
+            return 0;
+        }
+        int iMaxIntrinsicHeight = list.get(0).maxIntrinsicHeight(i);
+        int lastIndex = CollectionsKt.getLastIndex(list);
+        int i2 = 1;
+        if (1 <= lastIndex) {
+            while (true) {
+                int iMaxIntrinsicHeight2 = list.get(i2).maxIntrinsicHeight(i);
+                if (iMaxIntrinsicHeight2 > iMaxIntrinsicHeight) {
+                    iMaxIntrinsicHeight = iMaxIntrinsicHeight2;
+                }
+                if (i2 == lastIndex) {
+                    break;
+                }
+                i2++;
+            }
+        }
+        return iMaxIntrinsicHeight;
+    }
+
+    @Override // androidx.compose.ui.layout.MeasurePolicy
+    public int maxIntrinsicWidth(IntrinsicMeasureScope intrinsicMeasureScope, List<? extends IntrinsicMeasurable> list, int i) {
+        if (list.isEmpty()) {
+            return 0;
+        }
+        int iMaxIntrinsicWidth = list.get(0).maxIntrinsicWidth(i);
+        int lastIndex = CollectionsKt.getLastIndex(list);
+        int i2 = 1;
+        if (1 <= lastIndex) {
+            while (true) {
+                int iMaxIntrinsicWidth2 = list.get(i2).maxIntrinsicWidth(i);
+                if (iMaxIntrinsicWidth2 > iMaxIntrinsicWidth) {
+                    iMaxIntrinsicWidth = iMaxIntrinsicWidth2;
+                }
+                if (i2 == lastIndex) {
+                    break;
+                }
+                i2++;
+            }
+        }
+        return iMaxIntrinsicWidth;
+    }
+
+    @Override // androidx.compose.ui.layout.MeasurePolicy
+    /* JADX INFO: renamed from: measure-3p2s80s */
+    public MeasureResult mo103measure3p2s80s(MeasureScope measureScope, List<? extends Measurable> list, long j) {
+        ArrayList arrayList = new ArrayList(list.size());
+        int size = list.size();
+        int iMax = 0;
+        int iMax2 = 0;
+        for (int i = 0; i < size; i++) {
+            Placeable placeableMo6184measureBRTryo0 = list.get(i).mo6184measureBRTryo0(j);
+            iMax = Math.max(iMax, placeableMo6184measureBRTryo0.getWidth());
+            iMax2 = Math.max(iMax2, placeableMo6184measureBRTryo0.getHeight());
+            arrayList.add(placeableMo6184measureBRTryo0);
+        }
+        final ArrayList arrayList2 = arrayList;
+        if (measureScope.isLookingAhead()) {
+            this.hasLookaheadOccurred = true;
+            this.scope.getTargetSize$animation().setValue(IntSize.box-impl(IntSize.constructor-impl((4294967295L & ((long) iMax2)) | (((long) iMax) << 32))));
+        } else if (!this.hasLookaheadOccurred) {
+            this.scope.getTargetSize$animation().setValue(IntSize.box-impl(IntSize.constructor-impl((4294967295L & ((long) iMax2)) | (((long) iMax) << 32))));
+        }
+        return MeasureScope.CC.layout$default(measureScope, iMax, iMax2, null, new Function1<Placeable.PlacementScope, Unit>() { // from class: androidx.compose.animation.AnimatedEnterExitMeasurePolicy$measure$1
+            /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+            /* JADX WARN: Multi-variable type inference failed */
+            {
+                super(1);
+            }
+
+            public /* bridge */ /* synthetic */ Object invoke(Object obj) {
+                invoke((Placeable.PlacementScope) obj);
+                return Unit.INSTANCE;
+            }
+
+            public final void invoke(Placeable.PlacementScope placementScope) {
+                List<Placeable> list2 = arrayList2;
+                int size2 = list2.size();
+                for (int i2 = 0; i2 < size2; i2++) {
+                    Placeable.PlacementScope.place$default(placementScope, list2.get(i2), 0, 0, 0.0f, 4, null);
+                }
+            }
+        }, 4, null);
+    }
+
+    @Override // androidx.compose.ui.layout.MeasurePolicy
+    public int minIntrinsicHeight(IntrinsicMeasureScope intrinsicMeasureScope, List<? extends IntrinsicMeasurable> list, int i) {
+        if (list.isEmpty()) {
+            return 0;
+        }
+        int iMinIntrinsicHeight = list.get(0).minIntrinsicHeight(i);
+        int lastIndex = CollectionsKt.getLastIndex(list);
+        int i2 = 1;
+        if (1 <= lastIndex) {
+            while (true) {
+                int iMinIntrinsicHeight2 = list.get(i2).minIntrinsicHeight(i);
+                if (iMinIntrinsicHeight2 > iMinIntrinsicHeight) {
+                    iMinIntrinsicHeight = iMinIntrinsicHeight2;
+                }
+                if (i2 == lastIndex) {
+                    break;
+                }
+                i2++;
+            }
+        }
+        return iMinIntrinsicHeight;
+    }
+
+    @Override // androidx.compose.ui.layout.MeasurePolicy
+    public int minIntrinsicWidth(IntrinsicMeasureScope intrinsicMeasureScope, List<? extends IntrinsicMeasurable> list, int i) {
+        if (list.isEmpty()) {
+            return 0;
+        }
+        int iMinIntrinsicWidth = list.get(0).minIntrinsicWidth(i);
+        int lastIndex = CollectionsKt.getLastIndex(list);
+        int i2 = 1;
+        if (1 <= lastIndex) {
+            while (true) {
+                int iMinIntrinsicWidth2 = list.get(i2).minIntrinsicWidth(i);
+                if (iMinIntrinsicWidth2 > iMinIntrinsicWidth) {
+                    iMinIntrinsicWidth = iMinIntrinsicWidth2;
+                }
+                if (i2 == lastIndex) {
+                    break;
+                }
+                i2++;
+            }
+        }
+        return iMinIntrinsicWidth;
+    }
+
+    public final void setHasLookaheadOccurred(boolean z) {
+        this.hasLookaheadOccurred = z;
+    }
+}

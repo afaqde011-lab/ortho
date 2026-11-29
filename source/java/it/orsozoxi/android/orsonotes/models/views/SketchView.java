@@ -1,0 +1,253 @@
+package it.orsozoxi.android.orsonotes.models.views;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.util.AttributeSet;
+import android.util.Pair;
+import android.view.MotionEvent;
+import android.view.View;
+import it.orsozoxi.android.orsonotes.helpers.LogDelegate;
+import it.orsozoxi.android.orsonotes.models.listeners.OnDrawChangedListener;
+import java.util.ArrayList;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes5.dex */
+public class SketchView extends View implements View.OnTouchListener {
+    private int backgroundColor;
+    private Bitmap bitmap;
+    private float eraserSize;
+    private int height;
+    private Context mContext;
+    private float mX;
+    private float mY;
+    private Paint m_Paint;
+    private Path m_Path;
+    private int mode;
+    private OnDrawChangedListener onDrawChangedListener;
+    private ArrayList<Pair<Path, Paint>> paths;
+    private int strokeColor;
+    private float strokeSize;
+    private ArrayList<Pair<Path, Paint>> undonePaths;
+    private int width;
+
+    public SketchView(Context context, AttributeSet attributeSet) {
+        super(context, attributeSet);
+        this.strokeSize = 7.0f;
+        this.strokeColor = -16777216;
+        this.eraserSize = 50.0f;
+        this.backgroundColor = -1;
+        this.paths = new ArrayList<>();
+        this.undonePaths = new ArrayList<>();
+        this.mode = 0;
+        this.mContext = context;
+        setFocusable(true);
+        setFocusableInTouchMode(true);
+        setBackgroundColor(this.backgroundColor);
+        setOnTouchListener(this);
+        Paint paint = new Paint();
+        this.m_Paint = paint;
+        paint.setAntiAlias(true);
+        this.m_Paint.setDither(true);
+        this.m_Paint.setColor(this.strokeColor);
+        this.m_Paint.setStyle(Paint.Style.STROKE);
+        this.m_Paint.setStrokeJoin(Paint.Join.ROUND);
+        this.m_Paint.setStrokeCap(Paint.Cap.ROUND);
+        this.m_Paint.setStrokeWidth(this.strokeSize);
+        this.m_Path = new Path();
+        invalidate();
+    }
+
+    private void touch_move(float f, float f2) {
+        Path path = this.m_Path;
+        float f3 = this.mX;
+        float f4 = this.mY;
+        path.quadTo(f3, f4, (f + f3) / 2.0f, (f2 + f4) / 2.0f);
+        this.mX = f;
+        this.mY = f2;
+    }
+
+    private void touch_start(float f, float f2) {
+        this.undonePaths.clear();
+        if (this.mode == 1) {
+            this.m_Paint.setColor(this.backgroundColor);
+            this.m_Paint.setStrokeWidth(this.eraserSize);
+        } else {
+            this.m_Paint.setColor(this.strokeColor);
+            this.m_Paint.setStrokeWidth(this.strokeSize);
+        }
+        if (!this.paths.isEmpty() || this.mode != 1 || this.bitmap != null) {
+            this.m_Path = new Path();
+            this.paths.add(new Pair<>(this.m_Path, new Paint(this.m_Paint)));
+        }
+        this.m_Path.moveTo(f, f2);
+        float f3 = f + 1.0f;
+        this.m_Path.lineTo(f3, f2);
+        this.mX = f3;
+        this.mY = f2;
+    }
+
+    public void erase() {
+        this.paths.clear();
+        this.undonePaths.clear();
+        invalidate();
+    }
+
+    public Bitmap getBitmap() {
+        if (this.paths.isEmpty()) {
+            return null;
+        }
+        if (this.bitmap == null) {
+            Bitmap bitmapCreateBitmap = Bitmap.createBitmap(this.width, this.height, Bitmap.Config.ARGB_8888);
+            this.bitmap = bitmapCreateBitmap;
+            bitmapCreateBitmap.eraseColor(this.backgroundColor);
+        }
+        Canvas canvas = new Canvas(this.bitmap);
+        ArrayList<Pair<Path, Paint>> arrayList = this.paths;
+        int size = arrayList.size();
+        int i = 0;
+        while (i < size) {
+            Pair<Path, Paint> pair = arrayList.get(i);
+            i++;
+            Pair<Path, Paint> pair2 = pair;
+            canvas.drawPath((Path) pair2.first, (Paint) pair2.second);
+        }
+        return this.bitmap;
+    }
+
+    public int getMode() {
+        return this.mode;
+    }
+
+    public ArrayList<Pair<Path, Paint>> getPaths() {
+        return this.paths;
+    }
+
+    public int getStrokeColor() {
+        return this.strokeColor;
+    }
+
+    public int getStrokeSize() {
+        return Math.round(this.strokeSize);
+    }
+
+    public int getUndoneCount() {
+        return this.undonePaths.size();
+    }
+
+    public ArrayList<Pair<Path, Paint>> getUndonePaths() {
+        return this.undonePaths;
+    }
+
+    @Override // android.view.View
+    protected void onDraw(Canvas canvas) {
+        Bitmap bitmap = this.bitmap;
+        if (bitmap != null) {
+            canvas.drawBitmap(bitmap, 0.0f, 0.0f, (Paint) null);
+        }
+        ArrayList<Pair<Path, Paint>> arrayList = this.paths;
+        int size = arrayList.size();
+        int i = 0;
+        while (i < size) {
+            Pair<Path, Paint> pair = arrayList.get(i);
+            i++;
+            Pair<Path, Paint> pair2 = pair;
+            canvas.drawPath((Path) pair2.first, (Paint) pair2.second);
+        }
+        this.onDrawChangedListener.onDrawChanged();
+    }
+
+    @Override // android.view.View
+    protected void onMeasure(int i, int i2) {
+        this.width = View.MeasureSpec.getSize(i);
+        int size = View.MeasureSpec.getSize(i2);
+        this.height = size;
+        setMeasuredDimension(this.width, size);
+    }
+
+    @Override // android.view.View.OnTouchListener
+    public boolean onTouch(View view, MotionEvent motionEvent) {
+        float x = motionEvent.getX();
+        float y = motionEvent.getY();
+        int action = motionEvent.getAction();
+        if (action == 0) {
+            touch_start(x, y);
+            invalidate();
+        } else if (action == 1) {
+            invalidate();
+        } else if (action != 2) {
+            LogDelegate.e("Wrong element choosen: " + motionEvent.getAction());
+        } else {
+            touch_move(x, y);
+            invalidate();
+        }
+        return true;
+    }
+
+    public void redo() {
+        if (this.undonePaths.isEmpty()) {
+            return;
+        }
+        ArrayList<Pair<Path, Paint>> arrayList = this.paths;
+        ArrayList<Pair<Path, Paint>> arrayList2 = this.undonePaths;
+        arrayList.add(arrayList2.remove(arrayList2.size() - 1));
+        invalidate();
+    }
+
+    public void setBackgroundBitmap(Activity activity, Bitmap bitmap) {
+        if (!bitmap.isMutable()) {
+            Bitmap.Config config = bitmap.getConfig();
+            if (config == null) {
+                config = Bitmap.Config.ARGB_8888;
+            }
+            bitmap = bitmap.copy(config, true);
+        }
+        this.bitmap = bitmap;
+    }
+
+    public void setMode(int i) {
+        if (i == 0 || i == 1) {
+            this.mode = i;
+        }
+    }
+
+    public void setOnDrawChangedListener(OnDrawChangedListener onDrawChangedListener) {
+        this.onDrawChangedListener = onDrawChangedListener;
+    }
+
+    public void setPaths(ArrayList<Pair<Path, Paint>> arrayList) {
+        this.paths = arrayList;
+    }
+
+    public void setSize(int i, int i2) {
+        if (i2 == 0) {
+            this.strokeSize = i;
+        } else {
+            if (i2 == 1) {
+                this.eraserSize = i;
+                return;
+            }
+            LogDelegate.e("Wrong element choosen: " + i2);
+        }
+    }
+
+    public void setStrokeColor(int i) {
+        this.strokeColor = i;
+    }
+
+    public void setUndonePaths(ArrayList<Pair<Path, Paint>> arrayList) {
+        this.undonePaths = arrayList;
+    }
+
+    public void undo() {
+        if (this.paths.isEmpty()) {
+            return;
+        }
+        ArrayList<Pair<Path, Paint>> arrayList = this.undonePaths;
+        ArrayList<Pair<Path, Paint>> arrayList2 = this.paths;
+        arrayList.add(arrayList2.remove(arrayList2.size() - 1));
+        invalidate();
+    }
+}

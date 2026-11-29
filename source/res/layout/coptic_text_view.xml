@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView android:textSize="20.0dp" android:textColor="#fcb514" android:paddingLeft="5.0dp" android:paddingTop="8.0dp" android:paddingRight="5.0dp" android:paddingBottom="8.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:text="dddd" android:lineSpacingMultiplier="1.5" android:textDirection="ltr"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

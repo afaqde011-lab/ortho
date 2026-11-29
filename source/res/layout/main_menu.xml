@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.drawerlayout.widget.DrawerLayout android:id="@id/drawer_layout" android:descendantFocusability="blocksDescendants" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:id="@id/frame_container" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <ListView android:layout_gravity="start" android:id="@id/list_slidermenu" android:background="@color/list_background" android:layout_width="240.0dp" android:layout_height="match_parent" android:listSelector="@drawable/list_selector" android:divider="@color/slider_divider" android:dividerHeight="1.0dp" android:choiceMode="singleChoice" />
+</androidx.drawerlayout.widget.DrawerLayout>

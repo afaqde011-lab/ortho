@@ -1,0 +1,123 @@
+package net.fortuna.ical4j.transform.rfc5545;
+
+import java.text.ParseException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
+import net.fortuna.ical4j.model.DefaultTimeZoneRegistryFactory;
+import net.fortuna.ical4j.model.Property;
+import net.fortuna.ical4j.model.TimeZoneRegistry;
+import net.fortuna.ical4j.model.parameter.TzId;
+import net.fortuna.ical4j.model.property.DateProperty;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes6.dex */
+class TzHelper {
+    private static final String MS_TIMEZONES_FILE = "msTimezones";
+    private static final Map<String, String> MS_TIMEZONE_IDS = new HashMap();
+    private static final Map<String, String> MS_TIMEZONE_NAMES = new HashMap();
+    private static final TimeZoneRegistry TIMEZONE_REGISTRY = DefaultTimeZoneRegistryFactory.getInstance().createRegistry();
+    private static final Logger LOG = LoggerFactory.getLogger((Class<?>) TzHelper.class);
+
+    static {
+        initMsTimezones();
+    }
+
+    TzHelper() {
+    }
+
+    private static void correctTzParameter(Property property, String str) {
+        property.getParameters().removeAll("TZID");
+        if (str != null) {
+            property.getParameters().add(new TzId(str));
+        }
+    }
+
+    static void correctTzParameterFrom(Property property) {
+        if (property.getParameter("TZID") != null) {
+            correctTzParameter(property, getCorrectedTimezoneFromTzParameter(property));
+        }
+    }
+
+    static void correctTzParameterFrom(DateProperty dateProperty) {
+        if (dateProperty.getValue() != null && dateProperty.getValue().endsWith("Z")) {
+            dateProperty.getParameters().removeAll("TZID");
+            return;
+        }
+        if (dateProperty.getParameter("TZID") != null) {
+            String correctedTimezoneFromTzParameter = getCorrectedTimezoneFromTzParameter(dateProperty);
+            String value = dateProperty.getValue();
+            correctTzParameter(dateProperty, correctedTimezoneFromTzParameter);
+            if (correctedTimezoneFromTzParameter == null) {
+                dateProperty.setUtc(true);
+                return;
+            }
+            dateProperty.setTimeZone(TIMEZONE_REGISTRY.getTimeZone(correctedTimezoneFromTzParameter));
+            try {
+                dateProperty.setValue(value);
+            } catch (ParseException e) {
+                LOG.warn("Failed to reset property value", (Throwable) e);
+            }
+        }
+    }
+
+    static void correctTzValueOf(net.fortuna.ical4j.model.property.TzId tzId) {
+        String correctedTimeZoneIdFrom = getCorrectedTimeZoneIdFrom(tzId.getValue());
+        if (correctedTimeZoneIdFrom != null) {
+            tzId.setValue(correctedTimeZoneIdFrom);
+        }
+    }
+
+    private static String getCorrectedTimeZoneIdFrom(String str) {
+        if (str == null) {
+            return null;
+        }
+        if (str.contains("\"")) {
+            str = str.replaceAll("\"", "");
+        }
+        TimeZoneRegistry timeZoneRegistry = TIMEZONE_REGISTRY;
+        if (timeZoneRegistry.getTimeZone(str) != null) {
+            return timeZoneRegistry.getTimeZone(str).getID();
+        }
+        String str2 = MS_TIMEZONE_NAMES.get(str);
+        if (str2 != null) {
+            return timeZoneRegistry.getTimeZone(str2) != null ? timeZoneRegistry.getTimeZone(str2).getID() : str2;
+        }
+        return MS_TIMEZONE_IDS.get(str);
+    }
+
+    private static String getCorrectedTimezoneFromTzParameter(Property property) {
+        return getCorrectedTimeZoneIdFrom(property.getParameter("TZID").getValue());
+    }
+
+    private static void initMsTimezones() {
+        try {
+            Scanner scanner = new Scanner(TzHelper.class.getResourceAsStream(MS_TIMEZONES_FILE));
+            while (scanner.hasNext()) {
+                try {
+                    String[] strArrSplit = scanner.nextLine().split("=");
+                    String str = strArrSplit[1];
+                    String[] strArrSplit2 = strArrSplit[0].split(";");
+                    MS_TIMEZONE_NAMES.put(strArrSplit2[0], str);
+                    MS_TIMEZONE_IDS.put(strArrSplit2[1], str);
+                } catch (Throwable th) {
+                    try {
+                        throw th;
+                    } catch (Throwable th2) {
+                        try {
+                            scanner.close();
+                        } catch (Throwable th3) {
+                            th.addSuppressed(th3);
+                        }
+                        throw th2;
+                    }
+                }
+            }
+            scanner.close();
+        } catch (RuntimeException e) {
+            LOG.error("Could not load MS timezones", (Throwable) e);
+            throw new RuntimeException("Unable to load resource file msTimezones", e);
+        }
+    }
+}

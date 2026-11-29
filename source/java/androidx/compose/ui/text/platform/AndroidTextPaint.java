@@ -1,0 +1,246 @@
+package androidx.compose.ui.text.platform;
+
+import android.graphics.Shader;
+import android.text.TextPaint;
+import androidx.compose.runtime.SnapshotStateKt;
+import androidx.compose.runtime.State;
+import androidx.compose.ui.geometry.Size;
+import androidx.compose.ui.graphics.AndroidPaint_androidKt;
+import androidx.compose.ui.graphics.BlendMode;
+import androidx.compose.ui.graphics.Brush;
+import androidx.compose.ui.graphics.Color;
+import androidx.compose.ui.graphics.ColorKt;
+import androidx.compose.ui.graphics.Paint;
+import androidx.compose.ui.graphics.PaintingStyle;
+import androidx.compose.ui.graphics.ShaderBrush;
+import androidx.compose.ui.graphics.Shadow;
+import androidx.compose.ui.graphics.SolidColor;
+import androidx.compose.ui.graphics.drawscope.DrawScope;
+import androidx.compose.ui.graphics.drawscope.DrawStyle;
+import androidx.compose.ui.graphics.drawscope.Fill;
+import androidx.compose.ui.graphics.drawscope.Stroke;
+import androidx.compose.ui.text.platform.extensions.TextPaintExtensions_androidKt;
+import androidx.compose.ui.text.style.TextDecoration;
+import androidx.compose.ui.text.style.TextDrawStyleKt;
+import androidx.constraintlayout.core.motion.utils.TypedValues;
+import kotlin.Metadata;
+import kotlin.jvm.functions.Function0;
+import kotlin.jvm.internal.Intrinsics;
+
+/* JADX INFO: compiled from: AndroidTextPaint.android.kt */
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes3.dex */
+@Metadata(d1 = {"\u0000j\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\b\n\u0000\n\u0002\u0010\u0007\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0002\b\u0007\n\u0002\u0018\u0002\n\u0002\b\u0007\n\u0002\u0018\u0002\n\u0002\b\t\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0005\n\u0002\u0018\u0002\n\u0002\b\u0006\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0002\n\u0002\b\r\b\u0000\u0018\u00002\u00020\u0001B\u0015\u0012\u0006\u0010\u0002\u001a\u00020\u0003\u0012\u0006\u0010\u0004\u001a\u00020\u0005¢\u0006\u0002\u0010\u0006J\b\u00109\u001a\u00020:H\u0002J,\u0010;\u001a\u00020:2\b\u0010\u0012\u001a\u0004\u0018\u00010\u00132\u0006\u0010<\u001a\u00020\u001b2\b\b\u0002\u0010=\u001a\u00020\u0005ø\u0001\u0000¢\u0006\u0004\b>\u0010?J\u0018\u0010@\u001a\u00020:2\u0006\u0010A\u001a\u00020'ø\u0001\u0000¢\u0006\u0004\bB\u0010CJ\u0010\u0010D\u001a\u00020:2\b\u0010$\u001a\u0004\u0018\u00010%J\u0010\u0010E\u001a\u00020:2\b\u00100\u001a\u0004\u0018\u000101J\u0010\u0010F\u001a\u00020:2\b\u00107\u001a\u0004\u0018\u000108R\u0016\u0010\u0007\u001a\u00020\bX\u0082\u000eø\u0001\u0000ø\u0001\u0001¢\u0006\u0004\n\u0002\u0010\tR\u0010\u0010\n\u001a\u0004\u0018\u00010\u000bX\u0082\u000e¢\u0006\u0002\n\u0000R*\u0010\r\u001a\u00020\b2\u0006\u0010\f\u001a\u00020\b8F@FX\u0086\u000eø\u0001\u0000ø\u0001\u0001¢\u0006\f\u001a\u0004\b\u000e\u0010\u000f\"\u0004\b\u0010\u0010\u0011R&\u0010\u0012\u001a\u0004\u0018\u00010\u00138\u0000@\u0000X\u0081\u000e¢\u0006\u0014\n\u0000\u0012\u0004\b\u0014\u0010\u0015\u001a\u0004\b\u0016\u0010\u0017\"\u0004\b\u0018\u0010\u0019R,\u0010\u001a\u001a\u0004\u0018\u00010\u001b8\u0000@\u0000X\u0081\u000eø\u0001\u0000ø\u0001\u0001¢\u0006\u0014\n\u0000\u0012\u0004\b\u001c\u0010\u0015\u001a\u0004\b\u001d\u0010\u001e\"\u0004\b\u001f\u0010 R\u0014\u0010!\u001a\u00020\u000b8BX\u0082\u0004¢\u0006\u0006\u001a\u0004\b\"\u0010#R\u0010\u0010$\u001a\u0004\u0018\u00010%X\u0082\u000e¢\u0006\u0002\n\u0000R\u0016\u0010&\u001a\u0004\u0018\u00010'X\u0082\u000eø\u0001\u0000ø\u0001\u0001¢\u0006\u0002\n\u0000R*\u0010(\u001a\u0012\u0012\f\u0012\n\u0018\u00010*j\u0004\u0018\u0001`+\u0018\u00010)X\u0080\u000e¢\u0006\u000e\n\u0000\u001a\u0004\b,\u0010-\"\u0004\b.\u0010/R$\u00100\u001a\u0002018\u0000@\u0000X\u0081\u000e¢\u0006\u0014\n\u0000\u0012\u0004\b2\u0010\u0015\u001a\u0004\b3\u00104\"\u0004\b5\u00106R\u000e\u00107\u001a\u000208X\u0082\u000e¢\u0006\u0002\n\u0000\u0082\u0002\u000b\n\u0005\b¡\u001e0\u0001\n\u0002\b!¨\u0006G"}, d2 = {"Landroidx/compose/ui/text/platform/AndroidTextPaint;", "Landroid/text/TextPaint;", "flags", "", "density", "", "(IF)V", "backingBlendMode", "Landroidx/compose/ui/graphics/BlendMode;", "I", "backingComposePaint", "Landroidx/compose/ui/graphics/Paint;", "value", "blendMode", "getBlendMode-0nO6VwU", "()I", "setBlendMode-s9anfk8", "(I)V", "brush", "Landroidx/compose/ui/graphics/Brush;", "getBrush$ui_text_release$annotations", "()V", "getBrush$ui_text_release", "()Landroidx/compose/ui/graphics/Brush;", "setBrush$ui_text_release", "(Landroidx/compose/ui/graphics/Brush;)V", "brushSize", "Landroidx/compose/ui/geometry/Size;", "getBrushSize-VsRJwc0$ui_text_release$annotations", "getBrushSize-VsRJwc0$ui_text_release", "()Landroidx/compose/ui/geometry/Size;", "setBrushSize-iaC8Vc4$ui_text_release", "(Landroidx/compose/ui/geometry/Size;)V", "composePaint", "getComposePaint", "()Landroidx/compose/ui/graphics/Paint;", "drawStyle", "Landroidx/compose/ui/graphics/drawscope/DrawStyle;", "lastColor", "Landroidx/compose/ui/graphics/Color;", "shaderState", "Landroidx/compose/runtime/State;", "Landroid/graphics/Shader;", "Landroidx/compose/ui/graphics/Shader;", "getShaderState$ui_text_release", "()Landroidx/compose/runtime/State;", "setShaderState$ui_text_release", "(Landroidx/compose/runtime/State;)V", "shadow", "Landroidx/compose/ui/graphics/Shadow;", "getShadow$ui_text_release$annotations", "getShadow$ui_text_release", "()Landroidx/compose/ui/graphics/Shadow;", "setShadow$ui_text_release", "(Landroidx/compose/ui/graphics/Shadow;)V", "textDecoration", "Landroidx/compose/ui/text/style/TextDecoration;", "clearShader", "", "setBrush", "size", "alpha", "setBrush-12SF9DM", "(Landroidx/compose/ui/graphics/Brush;JF)V", "setColor", TypedValues.Custom.S_COLOR, "setColor-8_81llA", "(J)V", "setDrawStyle", "setShadow", "setTextDecoration", "ui-text_release"}, k = 1, mv = {1, 9, 0}, xi = 48)
+public final class AndroidTextPaint extends TextPaint {
+    public static final int $stable = 8;
+    private int backingBlendMode;
+    private Paint backingComposePaint;
+    private Brush brush;
+    private Size brushSize;
+    private DrawStyle drawStyle;
+    private Color lastColor;
+    private State<? extends Shader> shaderState;
+    private Shadow shadow;
+    private TextDecoration textDecoration;
+
+    public AndroidTextPaint(int i, float f) {
+        super(i);
+        this.density = f;
+        this.textDecoration = TextDecoration.INSTANCE.getNone();
+        this.backingBlendMode = DrawScope.Companion.getDefaultBlendMode-0nO6VwU();
+        this.shadow = Shadow.Companion.getNone();
+    }
+
+    private final void clearShader() {
+        this.shaderState = null;
+        this.brush = null;
+        this.brushSize = null;
+        setShader(null);
+    }
+
+    public static /* synthetic */ void getBrush$ui_text_release$annotations() {
+    }
+
+    /* JADX INFO: renamed from: getBrushSize-VsRJwc0$ui_text_release$annotations, reason: not valid java name */
+    public static /* synthetic */ void m779getBrushSizeVsRJwc0$ui_text_release$annotations() {
+    }
+
+    private final Paint getComposePaint() {
+        Paint paint = this.backingComposePaint;
+        if (paint != null) {
+            return paint;
+        }
+        Paint paintAsComposePaint = AndroidPaint_androidKt.asComposePaint(this);
+        this.backingComposePaint = paintAsComposePaint;
+        return paintAsComposePaint;
+    }
+
+    public static /* synthetic */ void getShadow$ui_text_release$annotations() {
+    }
+
+    /* JADX INFO: renamed from: setBrush-12SF9DM$default, reason: not valid java name */
+    public static /* synthetic */ void m780setBrush12SF9DM$default(AndroidTextPaint androidTextPaint, Brush brush, long j, float f, int i, Object obj) {
+        if ((i & 4) != 0) {
+            f = Float.NaN;
+        }
+        androidTextPaint.m784setBrush12SF9DM(brush, j, f);
+    }
+
+    /* JADX INFO: renamed from: getBlendMode-0nO6VwU, reason: not valid java name and from getter */
+    public final int getBackingBlendMode() {
+        return this.backingBlendMode;
+    }
+
+    /* JADX INFO: renamed from: getBrush$ui_text_release, reason: from getter */
+    public final Brush getBrush() {
+        return this.brush;
+    }
+
+    /* JADX INFO: renamed from: getBrushSize-VsRJwc0$ui_text_release, reason: not valid java name and from getter */
+    public final Size getBrushSize() {
+        return this.brushSize;
+    }
+
+    public final State<Shader> getShaderState$ui_text_release() {
+        return this.shaderState;
+    }
+
+    /* JADX INFO: renamed from: getShadow$ui_text_release, reason: from getter */
+    public final Shadow getShadow() {
+        return this.shadow;
+    }
+
+    /* JADX INFO: renamed from: setBlendMode-s9anfk8, reason: not valid java name */
+    public final void m783setBlendModes9anfk8(int i) {
+        if (BlendMode.equals-impl0(i, this.backingBlendMode)) {
+            return;
+        }
+        getComposePaint().setBlendMode-s9anfk8(i);
+        this.backingBlendMode = i;
+    }
+
+    public final void setBrush$ui_text_release(Brush brush) {
+        this.brush = brush;
+    }
+
+    /* JADX WARN: Code duplicated, block: B:18:0x0034  */
+    /* JADX WARN: Code duplicated, block: B:20:0x003d  */
+    /* JADX INFO: renamed from: setBrush-12SF9DM, reason: not valid java name */
+    public final void m784setBrush12SF9DM(final Brush brush, final long size, float alpha) {
+        if (brush == null) {
+            clearShader();
+            return;
+        }
+        if (brush instanceof SolidColor) {
+            m786setColor8_81llA(TextDrawStyleKt.m960modulateDxMtmZc(((SolidColor) brush).getValue-0d7_KjU(), alpha));
+            return;
+        }
+        if (brush instanceof ShaderBrush) {
+            if (Intrinsics.areEqual(this.brush, brush)) {
+                Size size2 = this.brushSize;
+                if (!(size2 == null ? false : Size.equals-impl0(size2.unbox-impl(), size))) {
+                    if (size != 9205357640488583168L) {
+                        this.brush = brush;
+                        this.brushSize = Size.box-impl(size);
+                        this.shaderState = SnapshotStateKt.derivedStateOf(new Function0<Shader>() { // from class: androidx.compose.ui.text.platform.AndroidTextPaint$setBrush$1
+                            /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+                            {
+                                super(0);
+                            }
+
+                            /* JADX INFO: renamed from: invoke, reason: merged with bridge method [inline-methods] */
+                            public final Shader m787invoke() {
+                                return brush.createShader-uvyYCjk(size);
+                            }
+                        });
+                    }
+                }
+            } else if (size != 9205357640488583168L) {
+                this.brush = brush;
+                this.brushSize = Size.box-impl(size);
+                this.shaderState = SnapshotStateKt.derivedStateOf(new Function0<Shader>() { // from class: androidx.compose.ui.text.platform.AndroidTextPaint$setBrush$1
+                    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+                    {
+                        super(0);
+                    }
+
+                    /* JADX INFO: renamed from: invoke, reason: merged with bridge method [inline-methods] */
+                    public final Shader m787invoke() {
+                        return brush.createShader-uvyYCjk(size);
+                    }
+                });
+            }
+            Paint composePaint = getComposePaint();
+            State<? extends Shader> state = this.shaderState;
+            composePaint.setShader(state != null ? (Shader) state.getValue() : null);
+            this.lastColor = null;
+            AndroidTextPaint_androidKt.setAlpha(this, alpha);
+        }
+    }
+
+    /* JADX INFO: renamed from: setBrushSize-iaC8Vc4$ui_text_release, reason: not valid java name */
+    public final void m785setBrushSizeiaC8Vc4$ui_text_release(Size size) {
+        this.brushSize = size;
+    }
+
+    /* JADX INFO: renamed from: setColor-8_81llA, reason: not valid java name */
+    public final void m786setColor8_81llA(long color) {
+        Color color2 = this.lastColor;
+        if (color2 == null ? false : Color.equals-impl0(color2.unbox-impl(), color)) {
+            return;
+        }
+        if (color != 16) {
+            this.lastColor = Color.box-impl(color);
+            setColor(ColorKt.toArgb-8_81llA(color));
+            clearShader();
+        }
+    }
+
+    public final void setDrawStyle(DrawStyle drawStyle) {
+        if (drawStyle == null || Intrinsics.areEqual(this.drawStyle, drawStyle)) {
+            return;
+        }
+        this.drawStyle = drawStyle;
+        if (Intrinsics.areEqual(drawStyle, Fill.INSTANCE)) {
+            setStyle(android.graphics.Paint.Style.FILL);
+            return;
+        }
+        if (drawStyle instanceof Stroke) {
+            getComposePaint().setStyle-k9PVt8s(PaintingStyle.Companion.getStroke-TiuSbCo());
+            Stroke stroke = (Stroke) drawStyle;
+            getComposePaint().setStrokeWidth(stroke.getWidth());
+            getComposePaint().setStrokeMiterLimit(stroke.getMiter());
+            getComposePaint().setStrokeJoin-Ww9F2mQ(stroke.getJoin-LxFBmk8());
+            getComposePaint().setStrokeCap-BeK7IIE(stroke.getCap-KaPHkGw());
+            getComposePaint().setPathEffect(stroke.getPathEffect());
+        }
+    }
+
+    public final void setShaderState$ui_text_release(State<? extends Shader> state) {
+        this.shaderState = state;
+    }
+
+    public final void setShadow(Shadow shadow) {
+        if (shadow == null || Intrinsics.areEqual(this.shadow, shadow)) {
+            return;
+        }
+        this.shadow = shadow;
+        if (Intrinsics.areEqual(shadow, Shadow.Companion.getNone())) {
+            clearShadowLayer();
+        } else {
+            setShadowLayer(TextPaintExtensions_androidKt.correctBlurRadius(this.shadow.getBlurRadius()), Float.intBitsToFloat((int) (this.shadow.getOffset-F1C5BW0() >> 32)), Float.intBitsToFloat((int) (this.shadow.getOffset-F1C5BW0() & 4294967295L)), ColorKt.toArgb-8_81llA(this.shadow.getColor-0d7_KjU()));
+        }
+    }
+
+    public final void setShadow$ui_text_release(Shadow shadow) {
+        this.shadow = shadow;
+    }
+
+    public final void setTextDecoration(TextDecoration textDecoration) {
+        if (textDecoration == null || Intrinsics.areEqual(this.textDecoration, textDecoration)) {
+            return;
+        }
+        this.textDecoration = textDecoration;
+        setUnderlineText(textDecoration.contains(TextDecoration.INSTANCE.getUnderline()));
+        setStrikeThruText(this.textDecoration.contains(TextDecoration.INSTANCE.getLineThrough()));
+    }
+}

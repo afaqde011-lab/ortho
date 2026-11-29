@@ -1,0 +1,176 @@
+package it.orsozoxi.android.orsonotes;
+
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.MotionEvent;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.viewpager.widget.PagerAdapter;
+import androidx.viewpager.widget.ViewPager;
+import it.feio.android.simplegallery.models.GalleryPagerAdapter;
+import it.feio.android.simplegallery.views.GalleryViewPager;
+import it.orsozoxi.android.orsonotes.helpers.LogDelegate;
+import it.orsozoxi.android.orsonotes.models.Attachment;
+import it.orsozoxi.android.orsonotes.models.listeners.OnViewTouchedListener;
+import it.orsozoxi.android.orsonotes.models.views.InterceptorFrameLayout;
+import it.orsozoxi.android.orsonotes.utils.FileProviderHelper;
+import it.orsozoxi.android.orsonotes.utils.StorageHelper;
+import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes5.dex */
+public class GalleryActivity extends AppCompatActivity {
+    InterceptorFrameLayout galleryRootView;
+    private List<Attachment> images;
+    GalleryViewPager mViewPager;
+    OnViewTouchedListener screenTouches = new OnViewTouchedListener() { // from class: it.orsozoxi.android.orsonotes.GalleryActivity.1
+        private final int MOVING_THRESHOLD = 30;
+        private boolean status_pressed = false;
+        float x;
+        float y;
+
+        private void click() {
+            if (((Attachment) GalleryActivity.this.images.get(GalleryActivity.this.mViewPager.getCurrentItem())).getMime_type().equals("video/mp4")) {
+                GalleryActivity.this.viewMedia();
+            }
+        }
+
+        @Override // it.orsozoxi.android.orsonotes.models.listeners.OnViewTouchedListener
+        public void onViewTouchOccurred(MotionEvent motionEvent) {
+            if ((motionEvent.getAction() & 255) == 0) {
+                this.x = motionEvent.getX();
+                this.y = motionEvent.getY();
+                this.status_pressed = true;
+            }
+            if ((motionEvent.getAction() & 255) == 2) {
+                float fAbs = Math.abs(this.x - motionEvent.getX());
+                float fAbs2 = Math.abs(this.y - motionEvent.getY());
+                double dSqrt = Math.sqrt((fAbs * fAbs) + (fAbs2 * fAbs2));
+                LogDelegate.d("Moved of " + dSqrt);
+                if (dSqrt >= 30.0d) {
+                    this.status_pressed = false;
+                }
+            }
+            if ((motionEvent.getAction() & 255) == 1 && this.status_pressed) {
+                click();
+                this.status_pressed = false;
+            }
+        }
+    };
+
+    /* JADX WARN: Multi-variable type inference failed */
+    private Uri getShareableAttachmentUri(Attachment attachment) {
+        try {
+            return FileProviderHelper.getShareableUri(attachment);
+        } catch (FileNotFoundException e) {
+            LogDelegate.e(e.getMessage());
+            Toast.makeText((Context) this, R.string.error_saving_attachments, 0).show();
+            return null;
+        }
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    private void initData() {
+        String stringExtra = getIntent().getStringExtra("gallery_title");
+        this.images = getIntent().getParcelableArrayListExtra("gallery_images");
+        int intExtra = getIntent().getIntExtra("gallery_clicked_image", 0);
+        ArrayList arrayList = new ArrayList();
+        Iterator<Attachment> it2 = this.images.iterator();
+        while (it2.hasNext()) {
+            arrayList.add(it2.next().getUri());
+        }
+        PagerAdapter galleryPagerAdapter = new GalleryPagerAdapter(this, arrayList);
+        this.mViewPager.setOffscreenPageLimit(3);
+        this.mViewPager.setAdapter(galleryPagerAdapter);
+        this.mViewPager.setCurrentItem(intExtra);
+        getSupportActionBar().setTitle(stringExtra);
+        getSupportActionBar().setSubtitle("(" + (intExtra + 1) + "/" + this.images.size() + ")");
+        if (this.images.get(intExtra).getMime_type().equals("video/mp4")) {
+            viewMedia();
+        }
+    }
+
+    private void initViews() {
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayShowTitleEnabled(true);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+        this.galleryRootView.setOnViewTouchedListener(this.screenTouches);
+        this.mViewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() { // from class: it.orsozoxi.android.orsonotes.GalleryActivity.2
+            public void onPageScrollStateChanged(int i) {
+            }
+
+            public void onPageScrolled(int i, float f, int i2) {
+            }
+
+            public void onPageSelected(int i) {
+                GalleryActivity.this.getSupportActionBar().setSubtitle("(" + (i + 1) + "/" + GalleryActivity.this.images.size() + ")");
+            }
+        });
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    private void shareMedia() {
+        Attachment attachment = this.images.get(this.mViewPager.getCurrentItem());
+        Uri shareableAttachmentUri = getShareableAttachmentUri(attachment);
+        if (shareableAttachmentUri != null) {
+            Intent intent = new Intent("android.intent.action.SEND");
+            intent.setType(StorageHelper.getMimeType(this, attachment.getUri()));
+            intent.putExtra("android.intent.extra.STREAM", shareableAttachmentUri);
+            startActivity(intent);
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    /* JADX WARN: Multi-variable type inference failed */
+    public void viewMedia() {
+        Attachment attachment = this.images.get(this.mViewPager.getCurrentItem());
+        Uri shareableAttachmentUri = getShareableAttachmentUri(attachment);
+        if (shareableAttachmentUri != null) {
+            Intent intent = new Intent("android.intent.action.VIEW");
+            intent.setFlags(1);
+            intent.setDataAndType(shareableAttachmentUri, StorageHelper.getMimeType(this, attachment.getUri()));
+            startActivity(intent);
+        }
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    protected void onCreate(Bundle bundle) {
+        super.onCreate(bundle);
+        setContentView(R.layout.activity_gallery);
+        this.galleryRootView = (InterceptorFrameLayout) findViewById(R.id.gallery_root);
+        this.mViewPager = (GalleryViewPager) findViewById(R.id.fullscreen_content);
+        initViews();
+        initData();
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_gallery, menu);
+        return true;
+    }
+
+    public boolean onOptionsItemSelected(MenuItem menuItem) {
+        int itemId = menuItem.getItemId();
+        if (itemId == 16908332) {
+            getOnBackPressedDispatcher().onBackPressed();
+        } else if (itemId == R.id.menu_gallery_share) {
+            shareMedia();
+        } else if (itemId == R.id.menu_gallery) {
+            viewMedia();
+        } else {
+            LogDelegate.e("Wrong element choosen: " + menuItem.getItemId());
+        }
+        return super.onOptionsItemSelected(menuItem);
+    }
+
+    public void onStart() {
+        super.onStart();
+    }
+}

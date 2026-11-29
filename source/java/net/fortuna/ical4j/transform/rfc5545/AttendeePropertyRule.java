@@ -1,0 +1,35 @@
+package net.fortuna.ical4j.transform.rfc5545;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import net.fortuna.ical4j.model.property.Attendee;
+import org.apache.commons.lang3.StringUtils;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes6.dex */
+public class AttendeePropertyRule implements Rfc5545PropertyRule<Attendee> {
+    private static final String APOSTROPHE = "'";
+    private static final String MAILTO = "mailto";
+    private static final int MIN_LENGTH = 3;
+
+    private static void safelySetNewValue(Attendee attendee, String str) {
+        try {
+            attendee.setValue("mailto:" + str);
+        } catch (URISyntaxException unused) {
+        }
+    }
+
+    @Override // net.fortuna.ical4j.transform.rfc5545.Rfc5545Rule
+    public void applyTo(Attendee attendee) {
+        URI calAddress;
+        String scheme;
+        String schemeSpecificPart;
+        if (attendee != null && (calAddress = attendee.getCalAddress()) != null && (scheme = calAddress.getScheme()) != null && StringUtils.startsWithIgnoreCase(scheme, MAILTO) && (schemeSpecificPart = calAddress.getSchemeSpecificPart()) != null && schemeSpecificPart.length() >= 3 && StringUtils.startsWith(schemeSpecificPart, APOSTROPHE) && StringUtils.endsWith(schemeSpecificPart, APOSTROPHE)) {
+            safelySetNewValue(attendee, schemeSpecificPart.substring(1, schemeSpecificPart.length() - 1));
+        }
+    }
+
+    @Override // net.fortuna.ical4j.transform.rfc5545.Rfc5545Rule
+    public Class<Attendee> getSupportedType() {
+        return Attendee.class;
+    }
+}

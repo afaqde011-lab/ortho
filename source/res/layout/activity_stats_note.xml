@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView android:padding="16.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="16.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TableLayout android:focusable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:stretchColumns="*" android:shrinkColumns="*">
+        <TableRow android:gravity="center_horizontal" android:paddingBottom="2.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <TextView android:textStyle="bold" android:gravity="end" android:paddingRight="7.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stats_characters" android:paddingEnd="7.0dp" />
+            <TextView android:id="@id/stat_chars" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </TableRow>
+        <TableRow android:gravity="center_horizontal" android:paddingBottom="2.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <TextView android:textStyle="bold" android:gravity="end" android:paddingRight="7.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stats_images" android:paddingEnd="7.0dp" />
+            <TextView android:id="@id/stat_images" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </TableRow>
+    </TableLayout>
+</ScrollView>

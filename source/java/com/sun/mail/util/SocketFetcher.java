@@ -1,0 +1,840 @@
+package com.sun.mail.util;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
+import java.lang.reflect.InvocationTargetException;
+import java.net.ConnectException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
+import java.net.Socket;
+import java.net.SocketTimeoutException;
+import java.nio.channels.SocketChannel;
+import java.nio.charset.StandardCharsets;
+import java.security.AccessController;
+import java.security.GeneralSecurityException;
+import java.security.PrivilegedAction;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateParsingException;
+import java.security.cert.X509Certificate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Properties;
+import java.util.StringTokenizer;
+import java.util.logging.Level;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import javax.net.SocketFactory;
+import javax.net.ssl.SSLPeerUnverifiedException;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes5.dex */
+public class SocketFetcher {
+    private static MailLogger logger = new MailLogger(SocketFetcher.class, "socket", "DEBUG SocketFetcher", PropUtil.getBooleanSystemProperty("mail.socket.debug", false), System.out);
+
+    private SocketFetcher() {
+    }
+
+    private static void checkServerIdentity(String str, SSLSocket sSLSocket) throws IOException {
+        try {
+            Certificate[] peerCertificates = sSLSocket.getSession().getPeerCertificates();
+            if (peerCertificates != null && peerCertificates.length > 0) {
+                Certificate certificate = peerCertificates[0];
+                if ((certificate instanceof X509Certificate) && matchCert(str, (X509Certificate) certificate)) {
+                    return;
+                }
+            }
+            sSLSocket.close();
+            throw new IOException("Can't verify identity of server: " + str);
+        } catch (SSLPeerUnverifiedException e) {
+            sSLSocket.close();
+            IOException iOException = new IOException("Can't verify identity of server: " + str);
+            iOException.initCause(e);
+            throw iOException;
+        }
+    }
+
+    private static IOException cleanupAndThrow(Socket socket, IOException iOException) {
+        try {
+            socket.close();
+            return iOException;
+        } catch (Throwable th) {
+            if (isRecoverable(th)) {
+                iOException.addSuppressed(th);
+                return iOException;
+            }
+            th.addSuppressed(iOException);
+            if (th instanceof Error) {
+                throw ((Error) th);
+            }
+            if (th instanceof RuntimeException) {
+                throw ((RuntimeException) th);
+            }
+            throw new RuntimeException("unexpected exception", th);
+        }
+    }
+
+    private static void configureSSLSocket(Socket socket, String str, Properties properties, String str2, SocketFactory socketFactory) throws IOException {
+        if (socket instanceof SSLSocket) {
+            SSLSocket sSLSocket = (SSLSocket) socket;
+            String property = properties.getProperty(str2 + ".ssl.protocols", null);
+            if (property != null) {
+                sSLSocket.setEnabledProtocols(stringArray(property));
+            } else {
+                String[] enabledProtocols = sSLSocket.getEnabledProtocols();
+                if (logger.isLoggable(Level.FINER)) {
+                    logger.finer("SSL enabled protocols before " + Arrays.asList(enabledProtocols));
+                }
+                ArrayList arrayList = new ArrayList();
+                for (int i = 0; i < enabledProtocols.length; i++) {
+                    String str3 = enabledProtocols[i];
+                    if (str3 != null && !str3.startsWith("SSL")) {
+                        arrayList.add(enabledProtocols[i]);
+                    }
+                }
+                sSLSocket.setEnabledProtocols((String[]) arrayList.toArray(new String[arrayList.size()]));
+            }
+            String property2 = properties.getProperty(str2 + ".ssl.ciphersuites", null);
+            if (property2 != null) {
+                sSLSocket.setEnabledCipherSuites(stringArray(property2));
+            }
+            if (logger.isLoggable(Level.FINER)) {
+                logger.finer("SSL enabled protocols after " + Arrays.asList(sSLSocket.getEnabledProtocols()));
+                logger.finer("SSL enabled ciphers after " + Arrays.asList(sSLSocket.getEnabledCipherSuites()));
+            }
+            sSLSocket.startHandshake();
+            if (PropUtil.getBooleanProperty(properties, str2 + ".ssl.checkserveridentity", false)) {
+                checkServerIdentity(str, sSLSocket);
+            }
+            if (!(socketFactory instanceof MailSSLSocketFactory) || ((MailSSLSocketFactory) socketFactory).isServerTrusted(str, sSLSocket)) {
+                return;
+            }
+            throw cleanupAndThrow(sSLSocket, new IOException("Server is not trusted: " + str));
+        }
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    /* JADX WARN: Type inference failed for: r10v1 */
+    /* JADX WARN: Type inference failed for: r10v2, types: [javax.net.SocketFactory] */
+    /* JADX WARN: Type inference failed for: r10v3 */
+    /* JADX WARN: Type inference failed for: r1v13 */
+    /* JADX WARN: Type inference failed for: r1v14, types: [javax.net.ssl.SSLSocketFactory] */
+    /* JADX WARN: Type inference failed for: r1v22 */
+    /* JADX WARN: Type inference failed for: r1v23 */
+    /* JADX WARN: Type inference failed for: r3v10 */
+    /* JADX WARN: Type inference failed for: r3v11, types: [java.lang.String] */
+    /* JADX WARN: Type inference failed for: r3v12 */
+    /* JADX WARN: Type inference failed for: r3v14, types: [java.lang.String] */
+    /* JADX WARN: Type inference failed for: r3v16 */
+    /* JADX WARN: Type inference failed for: r3v17 */
+    /* JADX WARN: Type inference failed for: r3v36 */
+    /* JADX WARN: Type inference failed for: r3v37 */
+    /* JADX WARN: Type inference failed for: r3v38 */
+    /* JADX WARN: Type inference failed for: r3v8 */
+    /* JADX WARN: Type inference failed for: r3v9 */
+    /* JADX WARN: Type inference failed for: r4v11 */
+    /* JADX WARN: Type inference failed for: r6v11 */
+    /* JADX WARN: Type inference failed for: r6v12 */
+    /* JADX WARN: Type inference failed for: r6v13 */
+    /* JADX WARN: Type inference failed for: r6v14 */
+    /* JADX WARN: Type inference failed for: r6v15 */
+    /* JADX WARN: Type inference failed for: r6v16 */
+    /* JADX WARN: Type inference failed for: r6v17 */
+    /* JADX WARN: Type inference failed for: r6v19 */
+    /* JADX WARN: Type inference failed for: r6v2 */
+    /* JADX WARN: Type inference failed for: r6v20 */
+    /* JADX WARN: Type inference failed for: r6v21 */
+    /* JADX WARN: Type inference failed for: r6v23, types: [boolean] */
+    /* JADX WARN: Type inference failed for: r6v32 */
+    /* JADX WARN: Type inference failed for: r6v40 */
+    /* JADX WARN: Type inference failed for: r6v41 */
+    /* JADX WARN: Type inference failed for: r6v42 */
+    /* JADX WARN: Type inference failed for: r6v43 */
+    /* JADX WARN: Type inference failed for: r6v44 */
+    /* JADX WARN: Type inference failed for: r6v45 */
+    /* JADX WARN: Type inference failed for: r6v46 */
+    /* JADX WARN: Type inference failed for: r6v47 */
+    /* JADX WARN: Type inference failed for: r6v48 */
+    /* JADX WARN: Type inference fix 'apply assigned field type' failed
+    java.lang.UnsupportedOperationException: ArgType.getObject(), call class: class jadx.core.dex.instructions.args.ArgType$UnknownArg
+    	at jadx.core.dex.instructions.args.ArgType.getObject(ArgType.java:596)
+    	at jadx.core.dex.attributes.nodes.ClassTypeVarsAttr.getTypeVarsMapFor(ClassTypeVarsAttr.java:35)
+    	at jadx.core.dex.nodes.utils.TypeUtils.replaceClassGenerics(TypeUtils.java:177)
+    	at jadx.core.dex.visitors.typeinference.FixTypesVisitor.insertExplicitUseCast(FixTypesVisitor.java:397)
+    	at jadx.core.dex.visitors.typeinference.FixTypesVisitor.tryFieldTypeWithNewCasts(FixTypesVisitor.java:359)
+    	at jadx.core.dex.visitors.typeinference.FixTypesVisitor.applyFieldType(FixTypesVisitor.java:309)
+    	at jadx.core.dex.visitors.typeinference.FixTypesVisitor.visit(FixTypesVisitor.java:94)
+     */
+    private static Socket createSocket(InetAddress inetAddress, int i, String str, int i2, int i3, int i4, Properties properties, String str2, SocketFactory socketFactory, boolean z) throws IOException {
+        ?? r6;
+        String property;
+        int i5;
+        String str3;
+        String str4;
+        Socket socketCreateSocket;
+        ?? r7;
+        String str5;
+        Socket socket;
+        ?? r8;
+        Socket socket2;
+        ?? r1;
+        ?? r10;
+        Socket socketCreateSocket2;
+        String str6;
+        String str7;
+        SocketFactory socketFactory2 = socketFactory;
+        if (logger.isLoggable(Level.FINEST)) {
+            logger.finest("create socket: prefix " + str2 + ", localaddr " + inetAddress + ", localport " + i + ", host " + str + ", port " + i2 + ", connection timeout " + i3 + ", timeout " + i4 + ", socket factory " + socketFactory2 + ", useSSL " + z);
+        }
+        String property2 = properties.getProperty(str2 + ".proxy.host", null);
+        String property3 = properties.getProperty(str2 + ".proxy.user", null);
+        String property4 = properties.getProperty(str2 + ".proxy.password", null);
+        int i6 = 80;
+        int i7 = 1080;
+        if (property2 != null) {
+            int iIndexOf = property2.indexOf(58);
+            if (iIndexOf >= 0) {
+                try {
+                    i6 = Integer.parseInt(property2.substring(iIndexOf + 1));
+                } catch (NumberFormatException unused) {
+                }
+                property2 = property2.substring(0, iIndexOf);
+            }
+            int intProperty = PropUtil.getIntProperty(properties, str2 + ".proxy.port", i6);
+            String str8 = "Using web proxy host, port: " + property2 + ", " + intProperty;
+            if (logger.isLoggable(Level.FINER)) {
+                String str9 = str8;
+                logger.finer("web proxy host " + property2 + ", port " + intProperty);
+                str7 = "web proxy host ";
+                str6 = str9;
+                if (property3 != null) {
+                    MailLogger mailLogger = logger;
+                    StringBuilder sb = new StringBuilder("web proxy user ");
+                    sb.append(property3);
+                    sb.append(", password ");
+                    sb.append(property4 == null ? "<null>" : "<non-null>");
+                    String string = sb.toString();
+                    mailLogger.finer(string);
+                    str7 = string;
+                    str6 = str9;
+                }
+            } else {
+                str6 = str8;
+                str7 = str8;
+            }
+            i6 = intProperty;
+            i5 = 1080;
+            property = null;
+            r6 = str7;
+            str3 = str6;
+        } else {
+            r6 = 0;
+            property = properties.getProperty(str2 + ".socks.host", null);
+            if (property != null) {
+                int iIndexOf2 = property.indexOf(58);
+                if (iIndexOf2 >= 0) {
+                    try {
+                        i7 = Integer.parseInt(property.substring(iIndexOf2 + 1));
+                    } catch (NumberFormatException unused2) {
+                    }
+                    property = property.substring(0, iIndexOf2);
+                }
+                int intProperty2 = PropUtil.getIntProperty(properties, str2 + ".socks.port", i7);
+                String str10 = "Using SOCKS host, port: " + property + ", " + intProperty2;
+                if (logger.isLoggable(Level.FINER)) {
+                    logger.finer("socks host " + property + ", port " + intProperty2);
+                    str4 = "socks host ";
+                } else {
+                    str4 = str10;
+                }
+                i5 = intProperty2;
+                property2 = property2;
+                str3 = str10;
+                r6 = str4;
+            } else {
+                i5 = 1080;
+                str3 = null;
+            }
+        }
+        if (socketFactory2 == null || (r6 = socketFactory2 instanceof SSLSocketFactory) != 0) {
+            socketCreateSocket = null;
+            r7 = r6;
+        } else {
+            r7 = r6;
+            socketCreateSocket = socketFactory2.createSocket();
+        }
+        if (socketCreateSocket != null) {
+            str5 = property2;
+            r8 = r7;
+            socket = socketCreateSocket;
+        } else if (property != null) {
+            str5 = property2;
+            Proxy proxy = new Proxy(Proxy.Type.SOCKS, new InetSocketAddress(property, i5));
+            Socket socket3 = new Socket(proxy);
+            r8 = proxy;
+            socket = socket3;
+        } else {
+            str5 = property2;
+            r8 = 0;
+            r8 = 0;
+            if (PropUtil.getBooleanProperty(properties, str2 + ".usesocketchannels", false)) {
+                logger.finer("using SocketChannels");
+                socket = SocketChannel.open().socket();
+            } else {
+                socket = new Socket();
+            }
+        }
+        if (i4 >= 0) {
+            if (logger.isLoggable(Level.FINEST)) {
+                logger.finest("set socket read timeout " + i4);
+            }
+            socket.setSoTimeout(i4);
+        }
+        ?? r3 = -1;
+        int intProperty3 = PropUtil.getIntProperty(properties, str2 + ".writetimeout", -1);
+        Socket socket4 = socket;
+        if (intProperty3 != -1) {
+            if (logger.isLoggable(Level.FINEST)) {
+                logger.finest("set socket write timeout " + intProperty3);
+            }
+            WriteTimeoutSocket writeTimeoutSocket = new WriteTimeoutSocket(socket, intProperty3);
+            socket4 = writeTimeoutSocket;
+            r3 = writeTimeoutSocket;
+        }
+        if (inetAddress != null) {
+            socket4.bind(new InetSocketAddress(inetAddress, i));
+        }
+        try {
+            logger.finest("connecting...");
+            try {
+                if (str5 != null) {
+                    r8 = i2;
+                    Socket socket5 = socket4;
+                    try {
+                        proxyConnect(socket5, str5, i6, property3, property4, str, r8 == true ? 1 : 0, i3);
+                        r3 = str;
+                        socket2 = socket5;
+                        r8 = r8;
+                    } catch (IOException e) {
+                        e = e;
+                        r3 = str;
+                        IOException iOException = e;
+                        logger.log(Level.FINEST, "connection failed", (Throwable) iOException);
+                        throw new SocketConnectException(str3, iOException, r3, r8 == true ? 1 : 0, i3);
+                    }
+                } else {
+                    String str11 = str;
+                    int i8 = i2;
+                    Socket socket6 = socket4;
+                    if (i3 >= 0) {
+                        socket6.connect(new InetSocketAddress(str11, i8 == true ? 1 : 0), i3);
+                        socket2 = socket6;
+                        r3 = str11;
+                        r8 = i8;
+                    } else {
+                        socket6.connect(new InetSocketAddress(str11, i8 == true ? 1 : 0));
+                        socket2 = socket6;
+                        r3 = str11;
+                        r8 = i8;
+                    }
+                }
+                logger.finest("success!");
+                if ((z || (socketFactory2 instanceof SSLSocketFactory)) && !(socket2 instanceof SSLSocket)) {
+                    String property5 = properties.getProperty(str2 + ".ssl.trust");
+                    if (property5 != null) {
+                        try {
+                            MailSSLSocketFactory mailSSLSocketFactory = new MailSSLSocketFactory();
+                            if (property5.equals("*")) {
+                                mailSSLSocketFactory.setTrustAllHosts(true);
+                            } else {
+                                mailSSLSocketFactory.setTrustedHosts(property5.split("\\s+"));
+                            }
+                            r1 = mailSSLSocketFactory;
+                        } catch (GeneralSecurityException e2) {
+                            IOException iOException2 = new IOException("Can't create MailSSLSocketFactory");
+                            iOException2.initCause(e2);
+                            throw iOException2;
+                        }
+                    } else {
+                        r1 = socketFactory2 instanceof SSLSocketFactory ? (SSLSocketFactory) socketFactory2 : (SSLSocketFactory) SSLSocketFactory.getDefault();
+                    }
+                    r10 = r1;
+                    socketCreateSocket2 = r1.createSocket(socket2, r3, r8 == true ? 1 : 0, true);
+                } else {
+                    socketCreateSocket2 = socket2;
+                    r10 = socketFactory2;
+                }
+                configureSSLSocket(socketCreateSocket2, r3, properties, str2, r10);
+                return socketCreateSocket2;
+            } catch (IOException e3) {
+                e = e3;
+            }
+        } catch (IOException e4) {
+            e = e4;
+            r3 = str;
+            r8 = i2;
+        }
+    }
+
+    private static ClassLoader getContextClassLoader() {
+        return (ClassLoader) AccessController.doPrivileged(new PrivilegedAction<ClassLoader>() { // from class: com.sun.mail.util.SocketFetcher.1
+            /* JADX WARN: Can't rename method to resolve collision */
+            @Override // java.security.PrivilegedAction
+            public ClassLoader run() {
+                try {
+                    return Thread.currentThread().getContextClassLoader();
+                } catch (SecurityException unused) {
+                    return null;
+                }
+            }
+        });
+    }
+
+    public static Socket getSocket(String str, int i, Properties properties, String str2) throws IOException {
+        return getSocket(str, i, properties, str2, false);
+    }
+
+    /* JADX WARN: Code duplicated, block: B:53:0x01cd  */
+    /* JADX WARN: Code duplicated, block: B:55:0x01d1  */
+    /* JADX WARN: Code duplicated, block: B:57:0x01dc  */
+    /* JADX WARN: Code duplicated, block: B:60:0x01e5  */
+    /* JADX WARN: Code duplicated, block: B:62:0x01e8  */
+    /* JADX WARN: Code duplicated, block: B:69:0x020a  */
+    /* JADX WARN: Code duplicated, block: B:70:0x0218 A[DONT_INVERT] */
+    /* JADX WARN: Code duplicated, block: B:71:0x021a  */
+    /* JADX WARN: Code duplicated, block: B:73:0x0224  */
+    /* JADX WARN: Code duplicated, block: B:85:? A[RETURN, SYNTHETIC] */
+    /* JADX WARN: Instruction removed from duplicated block: B:62:0x01e8, please report this as an issue */
+    /* JADX WARN: Instruction removed from duplicated block: B:73:0x0224, please report this as an issue */
+    public static Socket getSocket(String str, int i, Properties properties, String str2, boolean z) throws IOException {
+        String str3;
+        int i2;
+        SocketFactory socketFactory;
+        String str4;
+        Socket socketCreateSocket;
+        int i3;
+        int i4;
+        InetAddress inetAddress;
+        int i5;
+        int i6;
+        String str5;
+        Exception e;
+        Exception exc;
+        Throwable targetException;
+        int i7;
+        String str6 = str2;
+        if (logger.isLoggable(Level.FINER)) {
+            MailLogger mailLogger = logger;
+            StringBuilder sb = new StringBuilder("getSocket, host ");
+            str3 = str;
+            sb.append(str3);
+            sb.append(", port ");
+            i2 = i;
+            sb.append(i2);
+            sb.append(", prefix ");
+            sb.append(str6);
+            sb.append(", useSSL ");
+            sb.append(z);
+            mailLogger.finer(sb.toString());
+        } else {
+            str3 = str;
+            i2 = i;
+        }
+        if (str6 == null) {
+            str6 = "socket";
+        }
+        String str7 = str6;
+        Properties properties2 = properties == null ? new Properties() : properties;
+        int intProperty = PropUtil.getIntProperty(properties2, str7 + ".connectiontimeout", -1);
+        String property = properties2.getProperty(str7 + ".localaddress", null);
+        InetAddress byName = property != null ? InetAddress.getByName(property) : null;
+        int intProperty2 = PropUtil.getIntProperty(properties2, str7 + ".localport", 0);
+        boolean booleanProperty = PropUtil.getBooleanProperty(properties2, str7 + ".socketFactory.fallback", true);
+        int intProperty3 = PropUtil.getIntProperty(properties2, str7 + ".timeout", -1);
+        String str8 = "unknown socket factory";
+        if (z) {
+            try {
+                try {
+                    Object obj = properties2.get(str7 + ".ssl.socketFactory");
+                    if (obj instanceof SocketFactory) {
+                        socketFactory = (SocketFactory) obj;
+                        str8 = "SSL socket factory instance " + socketFactory;
+                    } else {
+                        socketFactory = null;
+                    }
+                    if (socketFactory == null) {
+                        String property2 = properties2.getProperty(str7 + ".ssl.socketFactory.class");
+                        str8 = "SSL socket factory class " + property2;
+                        socketFactory = getSocketFactory(property2);
+                    }
+                    str4 = ".ssl.socketFactory.port";
+                } catch (Exception e2) {
+                    e = e2;
+                    inetAddress = byName;
+                    i5 = intProperty2;
+                    i4 = intProperty;
+                    i3 = intProperty3;
+                    str5 = str8;
+                    i6 = -1;
+                    if (!booleanProperty) {
+                        if (e instanceof InvocationTargetException) {
+                            targetException = ((InvocationTargetException) e).getTargetException();
+                            if (targetException instanceof Exception) {
+                                e = (Exception) targetException;
+                            }
+                        }
+                        exc = e;
+                        if (exc instanceof IOException) {
+                            throw ((IOException) exc);
+                        }
+                        throw new SocketConnectException("Using " + str5, exc, str, i6, i4);
+                    }
+                    socketCreateSocket = null;
+                    if (socketCreateSocket == null) {
+                        return createSocket(inetAddress, i5, str, i, i4, i3, properties2, str7, null, z);
+                    }
+                    if (i3 >= 0) {
+                        return socketCreateSocket;
+                    }
+                    if (logger.isLoggable(Level.FINEST)) {
+                        logger.finest("set socket read timeout " + i3);
+                    }
+                    socketCreateSocket.setSoTimeout(i3);
+                    return socketCreateSocket;
+                }
+            } catch (SocketTimeoutException e3) {
+                throw e3;
+            }
+        } else {
+            socketFactory = null;
+            str4 = null;
+        }
+        if (socketFactory == null) {
+            Object obj2 = properties2.get(str7 + ".socketFactory");
+            if (obj2 instanceof SocketFactory) {
+                socketFactory = (SocketFactory) obj2;
+                str8 = "socket factory instance " + socketFactory;
+            }
+            if (socketFactory == null) {
+                String property3 = properties2.getProperty(str7 + ".socketFactory.class");
+                str8 = "socket factory class " + property3;
+                socketFactory = getSocketFactory(property3);
+            }
+            str4 = ".socketFactory.port";
+        }
+        if (socketFactory != null) {
+            try {
+                i7 = -1;
+                try {
+                    int intProperty4 = PropUtil.getIntProperty(properties2, str7 + str4, -1);
+                    int i8 = intProperty4 == -1 ? i2 : intProperty4;
+                    InetAddress inetAddress2 = byName;
+                    i4 = intProperty;
+                    i3 = intProperty3;
+                    try {
+                        socketCreateSocket = createSocket(inetAddress2, intProperty2, str3, i8, i4, i3, properties2, str7, socketFactory, z);
+                        inetAddress = inetAddress2;
+                        i5 = intProperty2;
+                    } catch (Exception e4) {
+                        e = e4;
+                        inetAddress = inetAddress2;
+                        i5 = intProperty2;
+                        i7 = i8;
+                        i6 = i7;
+                        str5 = str8;
+                        if (!booleanProperty) {
+                            if (e instanceof InvocationTargetException) {
+                                targetException = ((InvocationTargetException) e).getTargetException();
+                                if (targetException instanceof Exception) {
+                                    e = (Exception) targetException;
+                                }
+                            }
+                            exc = e;
+                            if (exc instanceof IOException) {
+                                throw ((IOException) exc);
+                            }
+                            throw new SocketConnectException("Using " + str5, exc, str, i6, i4);
+                        }
+                        socketCreateSocket = null;
+                    }
+                } catch (Exception e5) {
+                    e = e5;
+                    inetAddress = byName;
+                    i5 = intProperty2;
+                    i4 = intProperty;
+                    i3 = intProperty3;
+                }
+            } catch (Exception e6) {
+                e = e6;
+                inetAddress = byName;
+                i5 = intProperty2;
+                i4 = intProperty;
+                i3 = intProperty3;
+                i7 = -1;
+            }
+        } else {
+            inetAddress = byName;
+            i5 = intProperty2;
+            i4 = intProperty;
+            i3 = intProperty3;
+            socketCreateSocket = null;
+        }
+        if (socketCreateSocket == null) {
+            return createSocket(inetAddress, i5, str, i, i4, i3, properties2, str7, null, z);
+        }
+        if (i3 >= 0) {
+            return socketCreateSocket;
+        }
+        if (logger.isLoggable(Level.FINEST)) {
+            logger.finest("set socket read timeout " + i3);
+        }
+        socketCreateSocket.setSoTimeout(i3);
+        return socketCreateSocket;
+    }
+
+    private static SocketFactory getSocketFactory(String str) throws IllegalAccessException, NoSuchMethodException, ClassNotFoundException, InvocationTargetException {
+        Class<?> cls;
+        if (str == null || str.length() == 0) {
+            return null;
+        }
+        ClassLoader contextClassLoader = getContextClassLoader();
+        if (contextClassLoader != null) {
+            try {
+                cls = Class.forName(str, false, contextClassLoader);
+            } catch (ClassNotFoundException unused) {
+                cls = null;
+            }
+        } else {
+            cls = null;
+        }
+        if (cls == null) {
+            cls = Class.forName(str);
+        }
+        return (SocketFactory) cls.getMethod("getDefault", null).invoke(new Object(), null);
+    }
+
+    private static boolean isRecoverable(Throwable th) {
+        return (th instanceof Exception) || (th instanceof LinkageError);
+    }
+
+    private static boolean matchCert(String str, X509Certificate x509Certificate) {
+        if (logger.isLoggable(Level.FINER)) {
+            logger.finer("matchCert server " + str + ", cert " + x509Certificate);
+        }
+        try {
+            Class<?> cls = Class.forName("sun.security.util.HostnameChecker");
+            Object objInvoke = cls.getMethod("getInstance", Byte.TYPE).invoke(new Object(), (byte) 2);
+            if (logger.isLoggable(Level.FINER)) {
+                logger.finer("using sun.security.util.HostnameChecker");
+            }
+            try {
+                cls.getMethod("match", String.class, X509Certificate.class).invoke(objInvoke, str, x509Certificate);
+                return true;
+            } catch (InvocationTargetException e) {
+                logger.log(Level.FINER, "HostnameChecker FAIL", (Throwable) e);
+                return false;
+            }
+        } catch (Exception e2) {
+            logger.log(Level.FINER, "NO sun.security.util.HostnameChecker", (Throwable) e2);
+            try {
+                Collection<List<?>> subjectAlternativeNames = x509Certificate.getSubjectAlternativeNames();
+                if (subjectAlternativeNames != null) {
+                    boolean z = false;
+                    for (List<?> list : subjectAlternativeNames) {
+                        if (((Integer) list.get(0)).intValue() == 2) {
+                            String str2 = (String) list.get(1);
+                            if (logger.isLoggable(Level.FINER)) {
+                                logger.finer("found name: " + str2);
+                            }
+                            if (matchServer(str, str2)) {
+                                return true;
+                            }
+                            z = true;
+                        }
+                    }
+                    if (z) {
+                        return false;
+                    }
+                }
+            } catch (CertificateParsingException unused) {
+            }
+            Matcher matcher = Pattern.compile("CN=([^,]*)").matcher(x509Certificate.getSubjectX500Principal().getName());
+            return matcher.find() && matchServer(str, matcher.group(1).trim());
+        }
+    }
+
+    private static boolean matchServer(String str, String str2) {
+        int length;
+        if (logger.isLoggable(Level.FINER)) {
+            logger.finer("match server " + str + " with " + str2);
+        }
+        if (!str2.startsWith("*.")) {
+            return str.equalsIgnoreCase(str2);
+        }
+        String strSubstring = str2.substring(2);
+        return strSubstring.length() != 0 && (length = str.length() - strSubstring.length()) >= 1 && str.charAt(length + (-1)) == '.' && str.regionMatches(true, length, strSubstring, 0, strSubstring.length());
+    }
+
+    private static void proxyConnect(Socket socket, String str, int i, String str2, String str3, String str4, int i2, int i3) throws IOException {
+        if (logger.isLoggable(Level.FINE)) {
+            logger.fine("connecting through proxy " + str + ":" + i + " to " + str4 + ":" + i2);
+        }
+        if (i3 >= 0) {
+            socket.connect(new InetSocketAddress(str, i), i3);
+        } else {
+            socket.connect(new InetSocketAddress(str, i));
+        }
+        PrintStream printStream = new PrintStream(socket.getOutputStream(), false, StandardCharsets.UTF_8.name());
+        StringBuilder sb = new StringBuilder("CONNECT ");
+        sb.append(str4);
+        sb.append(":");
+        sb.append(i2);
+        sb.append(" HTTP/1.1\r\nHost: ");
+        sb.append(str4);
+        sb.append(":");
+        sb.append(i2);
+        sb.append("\r\n");
+        if (str2 != null && str3 != null) {
+            String str5 = new String(BASE64EncoderStream.encode((str2 + ':' + str3).getBytes(StandardCharsets.UTF_8)), StandardCharsets.US_ASCII);
+            sb.append("Proxy-Authorization: Basic ");
+            sb.append(str5);
+            sb.append("\r\n");
+        }
+        sb.append("Proxy-Connection: keep-alive\r\n\r\n");
+        printStream.print(sb.toString());
+        printStream.flush();
+        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+        boolean z = true;
+        while (true) {
+            String line = bufferedReader.readLine();
+            if (line == null || line.length() == 0) {
+                return;
+            }
+            logger.finest(line);
+            if (z) {
+                StringTokenizer stringTokenizer = new StringTokenizer(line);
+                stringTokenizer.nextToken();
+                if (!stringTokenizer.nextToken().equals("200")) {
+                    try {
+                        socket.close();
+                    } catch (IOException unused) {
+                    }
+                    ConnectException connectException = new ConnectException("connection through proxy " + str + ":" + i + " to " + str4 + ":" + i2 + " failed: " + line);
+                    logger.log(Level.FINE, "connect failed", (Throwable) connectException);
+                    throw connectException;
+                }
+                z = false;
+            }
+        }
+    }
+
+    @Deprecated
+    public static Socket startTLS(Socket socket) throws IOException {
+        return startTLS(socket, new Properties(), "socket");
+    }
+
+    public static Socket startTLS(Socket socket, String str, Properties properties, String str2) throws IOException {
+        SocketFactory socketFactory;
+        String str3;
+        SSLSocketFactory sSLSocketFactory;
+        int port = socket.getPort();
+        if (logger.isLoggable(Level.FINER)) {
+            logger.finer("startTLS host " + str + ", port " + port);
+        }
+        String str4 = "unknown socket factory";
+        try {
+            Object obj = properties.get(str2 + ".ssl.socketFactory");
+            SSLSocketFactory sSLSocketFactory2 = null;
+            sSLSocketFactory2 = null;
+            if (obj instanceof SocketFactory) {
+                socketFactory = (SocketFactory) obj;
+                str4 = "SSL socket factory instance " + socketFactory;
+            } else {
+                socketFactory = null;
+            }
+            if (socketFactory == null) {
+                String property = properties.getProperty(str2 + ".ssl.socketFactory.class");
+                socketFactory = getSocketFactory(property);
+                str4 = "SSL socket factory class " + property;
+            }
+            if (socketFactory != null && (socketFactory instanceof SSLSocketFactory)) {
+                sSLSocketFactory2 = (SSLSocketFactory) socketFactory;
+            }
+            if (sSLSocketFactory2 == null) {
+                Object obj2 = properties.get(str2 + ".socketFactory");
+                if (obj2 instanceof SocketFactory) {
+                    socketFactory = (SocketFactory) obj2;
+                    str4 = "socket factory instance " + socketFactory;
+                }
+                if (socketFactory == null) {
+                    String property2 = properties.getProperty(str2 + ".socketFactory.class");
+                    socketFactory = getSocketFactory(property2);
+                    str4 = "socket factory class " + property2;
+                }
+                if (socketFactory != null && (socketFactory instanceof SSLSocketFactory)) {
+                    sSLSocketFactory2 = (SSLSocketFactory) socketFactory;
+                }
+            }
+            SSLSocketFactory sSLSocketFactory3 = sSLSocketFactory2;
+            if (sSLSocketFactory2 == null) {
+                String property3 = properties.getProperty(str2 + ".ssl.trust");
+                if (property3 != null) {
+                    try {
+                        MailSSLSocketFactory mailSSLSocketFactory = new MailSSLSocketFactory();
+                        if (property3.equals("*")) {
+                            mailSSLSocketFactory.setTrustAllHosts(true);
+                        } else {
+                            mailSSLSocketFactory.setTrustedHosts(property3.split("\\s+"));
+                        }
+                        str3 = "mail SSL socket factory";
+                        sSLSocketFactory = mailSSLSocketFactory;
+                    } catch (GeneralSecurityException e) {
+                        IOException iOException = new IOException("Can't create MailSSLSocketFactory");
+                        iOException.initCause(e);
+                        throw iOException;
+                    }
+                } else {
+                    str3 = "default SSL socket factory";
+                    sSLSocketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
+                }
+                sSLSocketFactory3 = sSLSocketFactory;
+            }
+            Socket socketCreateSocket = sSLSocketFactory3.createSocket(socket, str, port, true);
+            configureSSLSocket(socketCreateSocket, str, properties, str2, sSLSocketFactory3);
+            return socketCreateSocket;
+        } catch (Exception e2) {
+            e = e2;
+            if (e instanceof InvocationTargetException) {
+                Throwable targetException = ((InvocationTargetException) e).getTargetException();
+                if (targetException instanceof Exception) {
+                    e = (Exception) targetException;
+                }
+            }
+            if (e instanceof IOException) {
+                throw ((IOException) e);
+            }
+            IOException iOException2 = new IOException("Exception in startTLS using " + str4 + ": host, port: " + str + ", " + port + "; Exception: " + e);
+            iOException2.initCause(e);
+            throw iOException2;
+        }
+    }
+
+    @Deprecated
+    public static Socket startTLS(Socket socket, Properties properties, String str) throws IOException {
+        return startTLS(socket, socket.getInetAddress().getHostName(), properties, str);
+    }
+
+    private static String[] stringArray(String str) {
+        StringTokenizer stringTokenizer = new StringTokenizer(str);
+        ArrayList arrayList = new ArrayList();
+        while (stringTokenizer.hasMoreTokens()) {
+            arrayList.add(stringTokenizer.nextToken());
+        }
+        return (String[]) arrayList.toArray(new String[arrayList.size()]);
+    }
+}

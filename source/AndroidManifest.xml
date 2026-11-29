@@ -1,0 +1,340 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" android:installLocation="auto" android:requiredSplitTypes="base__abi,base__density" android:splitTypes="" package="com.app.orsozoxi" platformBuildVersionCode="36" platformBuildVersionName="16">
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_STORAGE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:maxSdkVersion="29" android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <queries>
+        <intent>
+        </intent>
+        <intent>
+            <action android:name="com.huawei.hms.core.aidlservice"/>
+        </intent>
+        <intent>
+            <action android:name="com.huawei.hms.core"/>
+        </intent>
+    </queries>
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SENDTO"/>
+            <data android:scheme="mailto"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="http"/>
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE"/>
+        </intent>
+    </queries>
+    <uses-permission android:name="com.app.orsozoxi.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+    <permission android:name="com.app.orsozoxi.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
+    <permission android:name="com.app.orsozoxi.permission.PROCESS_PUSH_MSG" android:protectionLevel="signature"/>
+    <permission android:name="com.app.orsozoxi.permission.PUSH_PROVIDER" android:protectionLevel="signature"/>
+    <permission android:name="com.app.orsozoxi.permission.PUSH_WRITE_PROVIDER" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.app.orsozoxi.permission.PROCESS_PUSH_MSG"/>
+    <uses-permission android:name="com.app.orsozoxi.permission.PUSH_PROVIDER"/>
+    <application android:allowBackup="true" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:enableOnBackInvokedCallback="true" android:extractNativeLibs="true" android:hardwareAccelerated="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:largeHeap="true" android:name="com.app.orsozoxi.Orsozoxi" android:requestLegacyExternalStorage="true" android:roundIcon="@mipmap/ic_launcher_round" android:supportsRtl="true" android:theme="@style/AppTheme" android:usesCleartextTraffic="true">
+        <provider android:authorities="com.app.orsozoxi" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths"/>
+        </provider>
+        <uses-library android:name="org.apache.http.legacy" android:required="false"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true" android:label="@string/app_name" android:name="com.app.orsozoxi.SplashScreen" android:screenOrientation="portrait" android:theme="@style/AppTheme.Black.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.MainActivity_About" android:theme="@style/MyDialogTheme"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.Follow_options" android:theme="@style/MyDialogTheme"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.Media_options" android:theme="@style/MyDialogTheme"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.Bible_options" android:theme="@style/MyDialogTheme"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.mangalya_options" android:theme="@style/MyDialogTheme"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.gawhara_options" android:theme="@style/MyDialogTheme"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.AgpyaActivity" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_dallal" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_kholagy_menu" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_kholagy_baker_menu" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.Sagda_menu" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.SagdaActivity" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_psalmody_sanawy_menu" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_psalmody_sanawy" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_kholagy" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_kholagy_baker" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.saints.NewSaintsSelectionActivity" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.DallalSettingsActivity" android:theme="@style/MyDialogTheme"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_PsalList" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_absalmodyaKiahk" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.ApsalmodyMultiSelectListFavouriteActivity" android:theme="@style/MyDialogTheme"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.ApsalmodySaintsSelectionActivity" android:theme="@style/MyDialogTheme"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.KholagyShamasMenuActivity" android:theme="@style/MyDialogTheme"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.ApsalmodyRenameFavouriteActivity" android:theme="@style/MyDialogTheme"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.ApsalmodyArrangeFavouriteActivity" android:theme="@style/MyDialogTheme"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_sanksar" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.SanksarCopticDataPickerActivity" android:theme="@style/MyDialogTheme"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.Katamaras" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.AkwalActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.AkwalDetailsActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.TipInWordActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.TipInWordDetailsActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivitysite_aya3t" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.AyatDetailsActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:exported="true" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_Bible" android:theme="@style/AppTheme.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:host="orsozoxi.dra.agconnect.link" android:scheme="https"/>
+                <data android:host="orsozoxi.dra.agconnect.link" android:scheme="http"/>
+            </intent-filter>
+        </activity>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivity_mdaya7" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.SearchResultActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.SearchActivity" android:theme="@style/MyDialogTheme"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.ShowHighlightsActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.TafserActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|orientation|screenSize|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.KatamarasTafserActivity" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.Daily_bible" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.Daily_bible_twoyears" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.Youtube.MainActivityYoutube" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:name="com.app.orsozoxi.Youtube.FullscreenDemoActivity" android:screenOrientation="sensor" android:theme="@style/BlackNoTitleBarTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.Youtube.PlayListItemsActivity" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.zweilawebsite" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="locale|layoutDirection" android:label="@string/app_name" android:name="com.app.orsozoxi.SendEmailActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <service android:enabled="true" android:exported="true" android:foregroundServiceType="mediaPlayback" android:name="com.app.orsozoxi.Radio.SongService"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.MainActivityRadio" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.NewRadioActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:excludeFromRecents="true" android:launchMode="singleTask" android:name="com.app.orsozoxi.Radio.AudioPlayerActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.Radiooptions" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.CardsDetailsActivity" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivityCards" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.SendEmailActivityOptions" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.Games" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="mcc|mnc|locale|keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale" android:label="@string/app_name" android:name="com.app.orsozoxi.PuzzleActivity" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.Manager" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:launchMode="singleTop" android:name="com.app.orsozoxi.PdfViewerOrsoActivity" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.TabMessagesActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.Messages" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_name" android:name="com.app.orsozoxi.Message_details" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.NewsActivationActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.BackgroundActivationActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:launchMode="singleTask" android:name="com.app.orsozoxi.Atraf" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <receiver android:name="com.app.orsozoxi.Beans.AlarmReceiver_afr"/>
+        <activity android:label="@string/app_name" android:name="com.app.orsozoxi.Alarm.AlarmActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:label="@string/app_name" android:name="com.app.orsozoxi.MainActivityGCM" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar"/>
+        <activity android:label="@string/app_name" android:name="com.app.orsozoxi.Alarm.Preferences.AlarmPreferencesActivity" android:parentActivityName="com.app.orsozoxi.Alarm.AlarmActivity" android:screenOrientation="portrait" android:theme="@style/AppTheme.NoActionBar">
+            <meta-data android:name="android.support.PARENT_ACTIVITY" android:value="com.app.orsozoxi.Alarm.AlarmActivity"/>
+        </activity>
+        <service android:name="com.app.orsozoxi.Alarm.Services.AlarmJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:name="com.app.orsozoxi.Alarm.Services.AlarmService" android:process="com.orsozoxi.alarm.serviceProcess"/>
+        <service android:exported="true" android:name="com.app.orsozoxi.Alarm.DisplayNotification">
+            <intent-filter>
+            </intent-filter>
+        </service>
+        <activity android:name="com.app.orsozoxi.Alarm.Services.MessageActivity" android:theme="@style/MyDialogTheme"/>
+        <service android:exported="true" android:name="com.app.orsozoxi.Alarm.Services.FlyBitch"/>
+        <service android:exported="true" android:name="com.app.orsozoxi.Alarm.Services.FlyBitchJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:exported="true" android:name="com.app.orsozoxi.MyGcmListenerService">
+            <intent-filter>
+            </intent-filter>
+        </service>
+        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize" android:label="@string/app_name" android:name="com.facebook.FacebookActivity" android:theme="@style/com_facebook_activity_theme"/>
+        <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/facebook_app_id"/>
+        <provider android:authorities="com.facebook.app.FacebookContentProvider627975203979050" android:exported="true" android:name="com.facebook.FacebookContentProvider"/>
+        <meta-data android:name="android.app.default_searchable" android:value=".ListActivity"/>
+        <activity android:exported="true" android:label="@string/app_name" android:launchMode="singleTop" android:name="it.orsozoxi.android.orsonotes.NotesMainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH"/>
+            </intent-filter>
+            <intent-filter>
+                <data android:host="@string/app_package" android:scheme="app"/>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+            </intent-filter>
+            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable"/>
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="hashtag"/>
+            </intent-filter>
+        </activity>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:name="it.orsozoxi.android.orsonotes.GalleryActivity" android:theme="@style/OmniNotesFullscreenTheme.ApiSpec"/>
+        <activity android:label="@string/title_activity_category" android:name="it.orsozoxi.android.orsonotes.CategoryActivity" android:parentActivityName="it.orsozoxi.android.orsonotes.NotesMainActivity" android:theme="@style/Theme.AppCompat.Light.Dialog">
+            <meta-data android:name="android.support.PARENT_ACTIVITY" android:value="it.orsozoxi.android.orsonotes.NotesMainActivity"/>
+        </activity>
+        <activity android:label="@string/settings" android:name="it.orsozoxi.android.orsonotes.SettingsActivity" android:parentActivityName="it.orsozoxi.android.orsonotes.NotesMainActivity" android:theme="@style/PreferencesTheme">
+            <meta-data android:name="android.support.PARENT_ACTIVITY" android:value="it.orsozoxi.android.orsonotes.NotesMainActivity"/>
+        </activity>
+        <activity android:name="it.orsozoxi.android.orsonotes.PasswordActivity" android:theme="@style/OrsoNotesTheme.ApiSpec.Dialog" android:windowSoftInputMode="stateHidden|adjustResize"/>
+        <activity android:excludeFromRecents="true" android:launchMode="singleInstance" android:name="it.orsozoxi.android.orsonotes.SnoozeActivity" android:noHistory="true" android:theme="@style/OrsoNotesTheme.NoDisplay"/>
+        <activity android:exported="true" android:icon="@drawable/shortcut_icon" android:label="@string/add_note" android:name="it.orsozoxi.android.orsonotes.ShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="it.orsozoxi.android.orsonotes.StatsActivity" android:theme="@style/Theme.AppCompat.Light.Dialog"/>
+        <activity android:name="it.orsozoxi.android.orsonotes.NoteInfosActivity" android:theme="@style/Theme.AppCompat.Light.Dialog"/>
+        <receiver android:name="it.orsozoxi.android.orsonotes.receiver.AlarmReceiver"/>
+        <receiver android:enabled="true" android:exported="false" android:label="BootCompleteReceiver" android:name="it.orsozoxi.android.orsonotes.receiver.BootCompleteReceiver" android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+        <service android:name="it.orsozoxi.android.orsonotes.async.AlarmRestoreOnRebootService" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:exported="true" android:label="@string/app_name" android:name="it.orsozoxi.android.orsonotes.services.NotificationListener" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+        </service>
+        <service android:name="it.orsozoxi.android.orsonotes.async.DataBackupIntentService"/>
+        <activity android:exported="true" android:name="it.orsozoxi.android.orsonotes.widget.WidgetConfigurationActivity" android:theme="@style/Theme.AppCompat.Light.Dialog">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
+        <receiver android:description="@string/widget_simple_description" android:exported="true" android:icon="@null" android:label="@string/app_name" android:name="it.orsozoxi.android.orsonotes.widget.SimpleWidgetProvider">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/appwidget_simple"/>
+        </receiver>
+        <receiver android:description="@string/widget_list_description" android:exported="true" android:icon="@null" android:label="@string/app_name" android:name="it.orsozoxi.android.orsonotes.widget.ListWidgetProvider">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/appwidget_list"/>
+        </receiver>
+        <service android:name="it.orsozoxi.android.orsonotes.widget.ListWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS"/>
+        <provider android:authorities="com.app.orsozoxi" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_provider_paths"/>
+        </provider>
+        <service android:exported="false" android:name="com.app.orsozoxi.HMSMessageService">
+            <intent-filter>
+                <action android:name="com.huawei.push.action.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
+        <activity android:exported="true" android:name="com.app.orsozoxi.HMSPushDeepLink">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:host="com.app.orsozoxi" android:path="/deeplink" android:scheme="orsozoxi"/>
+            </intent-filter>
+        </activity>
+        <service android:enabled="true" android:exported="true" android:name="dm.audiostreamer.AudioStreamingService"/>
+        <receiver android:exported="true" android:name="dm.audiostreamer.AudioStreamingReceiver">
+            <intent-filter>
+                <action android:name="dm.audiostreamer.close"/>
+                <action android:name="dm.audiostreamer.pause"/>
+                <action android:name="dm.audiostreamer.next"/>
+                <action android:name="dm.audiostreamer.play"/>
+                <action android:name="dm.audiostreamer.previous"/>
+                <action android:name="android.intent.action.MEDIA_BUTTON"/>
+                <action android:name="android.media.AUDIO_BECOMING_NOISY"/>
+            </intent-filter>
+        </receiver>
+        <activity android:name="cat.ereza.customactivityoncrash.activity.DefaultErrorActivity" android:process=":error_activity"/>
+        <provider android:authorities="com.app.orsozoxi.customactivityoncrashinitprovider" android:exported="false" android:initOrder="101" android:name="cat.ereza.customactivityoncrash.provider.CaocInitProvider"/>
+        <activity android:name="com.rajat.pdfviewer.PdfViewerActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name="com.facebook.CustomTabMainActivity"/>
+        <provider android:authorities="com.app.orsozoxi.FacebookInitProvider" android:exported="false" android:name="com.facebook.internal.FacebookInitProvider"/>
+        <provider android:authorities="com.app.orsozoxi.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup"/>
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup"/>
+        </provider>
+        <service android:exported="false" android:name="com.huawei.agconnect.core.ServiceDiscovery">
+            <meta-data android:name="com.huawei.agconnect.applinking.AppLinkingRegistrar" android:value="com.huawei.agconnect.core.ServiceRegistrar"/>
+            <meta-data android:name="com.huawei.agconnect.credential.CredentialServiceRegistrar:100" android:value="com.huawei.agconnect.core.ServiceRegistrar"/>
+        </service>
+        <receiver android:directBootAware="false" android:enabled="true" android:exported="true" android:name="androidx.profileinstaller.ProfileInstallReceiver" android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION"/>
+            </intent-filter>
+        </receiver>
+        <service android:enabled="@bool/acra_enable_legacy_service" android:exported="false" android:name="org.acra.sender.LegacySenderService" android:process=":acra"/>
+        <service android:enabled="@bool/acra_enable_job_service" android:exported="false" android:name="org.acra.sender.JobSenderService" android:permission="android.permission.BIND_JOB_SERVICE" android:process=":acra"/>
+        <provider android:authorities="com.app.orsozoxi.acra" android:exported="false" android:grantUriPermissions="true" android:name="org.acra.attachment.AcraContentProvider" android:process=":acra"/>
+        <meta-data android:name="com.huawei.hms.client.service.name:huawei_module_audiokit" android:value="huawei_module_audiokit:1.5.0.300"/>
+        <meta-data android:name="com.huawei.hms.min_api_level:huawei_module_audiokit:huawei_module_audiokit" android:value="10"/>
+        <service android:exported="false" android:name="com.huawei.hms.audiokit.player.manager.service.MediaPlaybackSDKService" android:stopWithTask="false"/>
+        <activity android:exported="false" android:name="com.huawei.hms.audiokit.player.manager.UpdateActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <receiver android:directBootAware="true" android:exported="true" android:name="com.huawei.hms.support.api.push.PushMsgReceiver" android:permission="com.app.orsozoxi.permission.PROCESS_PUSH_MSG">
+            <intent-filter>
+                <action android:name="com.huawei.intent.action.PUSH_DELAY_NOTIFY"/>
+                <action android:name="com.huawei.intent.action.PUSH"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:directBootAware="true" android:exported="true" android:name="com.huawei.hms.support.api.push.PushReceiver" android:permission="com.app.orsozoxi.permission.PROCESS_PUSH_MSG">
+            <intent-filter>
+                <action android:name="com.huawei.android.push.intent.REGISTRATION"/>
+                <action android:name="com.huawei.android.push.intent.RECEIVE"/>
+            </intent-filter>
+        </receiver>
+        <service android:directBootAware="true" android:enabled="true" android:exported="true" android:name="com.huawei.hms.support.api.push.service.HmsMsgService" android:process=":pushservice">
+            <intent-filter>
+                <action android:name="com.huawei.push.msg.NOTIFY_MSG"/>
+                <action android:name="com.huawei.push.msg.PASSBY_MSG"/>
+            </intent-filter>
+        </service>
+        <provider android:authorities="com.app.orsozoxi.huawei.push.provider" android:exported="true" android:name="com.huawei.hms.support.api.push.PushProvider" android:readPermission="com.app.orsozoxi.permission.PUSH_PROVIDER" android:writePermission="com.app.orsozoxi.permission.PUSH_WRITE_PROVIDER"/>
+        <meta-data android:name="com.huawei.hms.client.service.name:push" android:value="push:6.11.0.300"/>
+        <meta-data android:name="com.huawei.hms.min_api_level:push:push" android:value="1"/>
+        <activity android:exported="false" android:name="com.huawei.hms.support.api.push.TransActivity"/>
+        <activity android:name="com.nhaarman.listviewanimations.itemmanipulation.swipedismiss.SwipeTouchListenerTestActivity"/>
+        <activity android:name="com.nhaarman.listviewanimations.itemmanipulation.dragdrop.DynamicListViewTestActivity"/>
+        <provider android:authorities="com.app.orsozoxi.aaidinitprovider" android:exported="false" android:initOrder="500" android:name="com.huawei.hms.aaid.InitProvider"/>
+        <meta-data android:name="com.huawei.hms.client.service.name:opendevice" android:value="opendevice:6.11.0.300"/>
+        <meta-data android:name="com.huawei.hms.min_api_level:opendevice:push" android:value="1"/>
+        <meta-data android:name="com.huawei.hms.client.service.name:base" android:value="base:6.9.0.300"/>
+        <meta-data android:name="com.huawei.hms.min_api_level:base:hmscore" android:value="1"/>
+        <meta-data android:name="availableLoaded" android:value="yes"/>
+        <meta-data android:name="com.huawei.hms.client.service.name:dynamic-api" android:value="dynamic-api:1.0.13.303"/>
+        <meta-data android:name="com.huawei.hms.min_api_level:dynamic-api:huawei_module_dynamicloader" android:value="2"/>
+        <provider android:authorities="com.app.orsozoxi.AGCInitializeProvider" android:exported="false" android:name="com.huawei.agconnect.core.provider.AGConnectInitializeProvider"/>
+        <activity android:configChanges="locale|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|layoutDirection|fontScale" android:excludeFromRecents="true" android:exported="false" android:hardwareAccelerated="true" android:name="com.huawei.hms.activity.BridgeActivity" android:screenOrientation="behind" android:theme="@style/Base_Translucent">
+            <meta-data android:name="hwc-theme" android:value="androidhwext:style/Theme.Emui.Translucent"/>
+        </activity>
+        <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.huawei.hms.activity.EnableServiceActivity"/>
+        <meta-data android:name="com.android.stamp.type" android:value="STAMP_TYPE_DISTRIBUTION_APK"/>
+    </application>
+</manifest>

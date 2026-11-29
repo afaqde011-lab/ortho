@@ -1,0 +1,123 @@
+package com.huawei.hms.api.config;
+
+import android.os.Binder;
+import android.os.IBinder;
+import android.os.IInterface;
+import android.os.Parcel;
+import android.os.RemoteException;
+import com.huawei.hms.feature.dynamic.IObjectWrapper;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes4.dex */
+public interface IWiseAudioNotificationFactory extends IInterface {
+
+    public static class Default implements IWiseAudioNotificationFactory {
+        @Override // android.os.IInterface
+        public IBinder asBinder() {
+            return null;
+        }
+
+        @Override // com.huawei.hms.api.config.IWiseAudioNotificationFactory
+        public IObjectWrapper createNotification(NotificationConfig notificationConfig) throws RemoteException {
+            return null;
+        }
+    }
+
+    public static abstract class Stub extends Binder implements IWiseAudioNotificationFactory {
+        private static final String DESCRIPTOR = "com.huawei.hms.api.config.IWiseAudioNotificationFactory";
+        static final int TRANSACTION_createNotification = 1;
+
+        private static class Proxy implements IWiseAudioNotificationFactory {
+            public static IWiseAudioNotificationFactory sDefaultImpl;
+            private IBinder mRemote;
+
+            Proxy(IBinder iBinder) {
+                this.mRemote = iBinder;
+            }
+
+            @Override // android.os.IInterface
+            public IBinder asBinder() {
+                return this.mRemote;
+            }
+
+            @Override // com.huawei.hms.api.config.IWiseAudioNotificationFactory
+            public IObjectWrapper createNotification(NotificationConfig notificationConfig) throws RemoteException {
+                IObjectWrapper iObjectWrapperAsInterface;
+                Parcel parcelObtain = Parcel.obtain();
+                Parcel parcelObtain2 = Parcel.obtain();
+                try {
+                    parcelObtain.writeInterfaceToken(Stub.DESCRIPTOR);
+                    if (notificationConfig != null) {
+                        parcelObtain.writeInt(1);
+                        notificationConfig.writeToParcel(parcelObtain, 0);
+                    } else {
+                        parcelObtain.writeInt(0);
+                    }
+                    if (this.mRemote.transact(1, parcelObtain, parcelObtain2, 0) || Stub.getDefaultImpl() == null) {
+                        parcelObtain2.readException();
+                        iObjectWrapperAsInterface = IObjectWrapper.Stub.asInterface(parcelObtain2.readStrongBinder());
+                    } else {
+                        iObjectWrapperAsInterface = Stub.getDefaultImpl().createNotification(notificationConfig);
+                    }
+                    return iObjectWrapperAsInterface;
+                } finally {
+                    parcelObtain2.recycle();
+                    parcelObtain.recycle();
+                }
+            }
+
+            public String getInterfaceDescriptor() {
+                return Stub.DESCRIPTOR;
+            }
+        }
+
+        public Stub() {
+            attachInterface(this, DESCRIPTOR);
+        }
+
+        public static IWiseAudioNotificationFactory asInterface(IBinder iBinder) {
+            if (iBinder == null) {
+                return null;
+            }
+            IInterface iInterfaceQueryLocalInterface = iBinder.queryLocalInterface(DESCRIPTOR);
+            return (iInterfaceQueryLocalInterface == null || !(iInterfaceQueryLocalInterface instanceof IWiseAudioNotificationFactory)) ? new Proxy(iBinder) : (IWiseAudioNotificationFactory) iInterfaceQueryLocalInterface;
+        }
+
+        public static IWiseAudioNotificationFactory getDefaultImpl() {
+            return Proxy.sDefaultImpl;
+        }
+
+        public static boolean setDefaultImpl(IWiseAudioNotificationFactory iWiseAudioNotificationFactory) {
+            if (Proxy.sDefaultImpl != null) {
+                throw new IllegalStateException("setDefaultImpl() called twice");
+            }
+            if (iWiseAudioNotificationFactory == null) {
+                return false;
+            }
+            Proxy.sDefaultImpl = iWiseAudioNotificationFactory;
+            return true;
+        }
+
+        @Override // android.os.IInterface
+        public IBinder asBinder() {
+            return this;
+        }
+
+        @Override // android.os.Binder
+        public boolean onTransact(int i, Parcel parcel, Parcel parcel2, int i2) throws RemoteException {
+            if (i != 1) {
+                if (i != 1598968902) {
+                    return super.onTransact(i, parcel, parcel2, i2);
+                }
+                parcel2.writeString(DESCRIPTOR);
+                return true;
+            }
+            parcel.enforceInterface(DESCRIPTOR);
+            IObjectWrapper iObjectWrapperCreateNotification = createNotification(parcel.readInt() != 0 ? NotificationConfig.CREATOR.createFromParcel(parcel) : null);
+            parcel2.writeNoException();
+            parcel2.writeStrongBinder(iObjectWrapperCreateNotification != null ? iObjectWrapperCreateNotification.asBinder() : null);
+            return true;
+        }
+    }
+
+    IObjectWrapper createNotification(NotificationConfig notificationConfig) throws RemoteException;
+}

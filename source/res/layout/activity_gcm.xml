@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <Button android:textColor="#ffffff" android:id="@id/next" android:background="@drawable/button_black" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/next" android:layout_alignParentBottom="true" android:contentDescription="@string/next" style="@style/button_text" />
+    <ImageView android:id="@id/img_logo" android:layout_width="90.0dp" android:layout_height="90.0dp" android:src="@null" android:layout_alignParentTop="true" android:layout_centerHorizontal="true" />
+    <ScrollView android:id="@id/scrollView1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20.0dp" android:layout_above="@id/next" android:layout_below="@id/img_logo" android:layout_alignLeft="@id/next" android:layout_alignRight="@id/next">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <WebView android:textSize="16.0dp" android:textColor="#ffffff" android:id="@id/lblMessage" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="10.0dp" />
+        </LinearLayout>
+    </ScrollView>
+</RelativeLayout>

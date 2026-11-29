@@ -1,0 +1,177 @@
+package rx.internal.operators;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import rx.Observable;
+import rx.Producer;
+import rx.Subscriber;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes6.dex */
+public final class OperatorBufferWithSize<T> implements Observable.Operator<List<T>, T> {
+    final int count;
+    final int skip;
+
+    public OperatorBufferWithSize(int i, int i2) {
+        if (i <= 0) {
+            throw new IllegalArgumentException("count must be greater than 0");
+        }
+        if (i2 <= 0) {
+            throw new IllegalArgumentException("skip must be greater than 0");
+        }
+        this.count = i;
+        this.skip = i2;
+    }
+
+    @Override // rx.functions.Func1
+    public Subscriber<? super T> call(final Subscriber<? super List<T>> subscriber) {
+        return this.count == this.skip ? new Subscriber<T>(subscriber) { // from class: rx.internal.operators.OperatorBufferWithSize.1
+            List<T> buffer;
+
+            @Override // rx.Observer
+            public void onCompleted() {
+                List<T> list = this.buffer;
+                this.buffer = null;
+                if (list != null) {
+                    try {
+                        subscriber.onNext(list);
+                    } catch (Throwable th) {
+                        onError(th);
+                        return;
+                    }
+                }
+                subscriber.onCompleted();
+            }
+
+            @Override // rx.Observer
+            public void onError(Throwable th) {
+                this.buffer = null;
+                subscriber.onError(th);
+            }
+
+            @Override // rx.Observer
+            public void onNext(T t) {
+                if (this.buffer == null) {
+                    this.buffer = new ArrayList(OperatorBufferWithSize.this.count);
+                }
+                this.buffer.add(t);
+                if (this.buffer.size() == OperatorBufferWithSize.this.count) {
+                    List<T> list = this.buffer;
+                    this.buffer = null;
+                    subscriber.onNext(list);
+                }
+            }
+
+            @Override // rx.Subscriber
+            public void setProducer(final Producer producer) {
+                subscriber.setProducer(new Producer() { // from class: rx.internal.operators.OperatorBufferWithSize.1.1
+                    private volatile boolean infinite = false;
+
+                    @Override // rx.Producer
+                    public void request(long j) {
+                        if (this.infinite) {
+                            return;
+                        }
+                        if (j < Long.MAX_VALUE / ((long) OperatorBufferWithSize.this.count)) {
+                            producer.request(j * ((long) OperatorBufferWithSize.this.count));
+                        } else {
+                            this.infinite = true;
+                            producer.request(Long.MAX_VALUE);
+                        }
+                    }
+                });
+            }
+        } : new Subscriber<T>(subscriber) { // from class: rx.internal.operators.OperatorBufferWithSize.2
+            final List<List<T>> chunks = new LinkedList();
+            int index;
+
+            @Override // rx.Observer
+            public void onCompleted() {
+                try {
+                    Iterator<List<T>> it = this.chunks.iterator();
+                    while (it.hasNext()) {
+                        try {
+                            subscriber.onNext(it.next());
+                        } catch (Throwable th) {
+                            onError(th);
+                        }
+                    }
+                    subscriber.onCompleted();
+                } finally {
+                    this.chunks.clear();
+                }
+            }
+
+            @Override // rx.Observer
+            public void onError(Throwable th) {
+                this.chunks.clear();
+                subscriber.onError(th);
+            }
+
+            @Override // rx.Observer
+            public void onNext(T t) {
+                int i = this.index;
+                this.index = i + 1;
+                if (i % OperatorBufferWithSize.this.skip == 0) {
+                    this.chunks.add(new ArrayList(OperatorBufferWithSize.this.count));
+                }
+                Iterator<List<T>> it = this.chunks.iterator();
+                while (it.hasNext()) {
+                    List<T> next = it.next();
+                    next.add(t);
+                    if (next.size() == OperatorBufferWithSize.this.count) {
+                        it.remove();
+                        subscriber.onNext(next);
+                    }
+                }
+            }
+
+            @Override // rx.Subscriber
+            public void setProducer(final Producer producer) {
+                subscriber.setProducer(new Producer() { // from class: rx.internal.operators.OperatorBufferWithSize.2.1
+                    private volatile boolean firstRequest = true;
+                    private volatile boolean infinite = false;
+
+                    private void requestInfinite() {
+                        this.infinite = true;
+                        producer.request(Long.MAX_VALUE);
+                    }
+
+                    @Override // rx.Producer
+                    public void request(long j) {
+                        if (j == 0) {
+                            return;
+                        }
+                        if (j < 0) {
+                            throw new IllegalArgumentException("request a negative number: " + j);
+                        }
+                        if (this.infinite) {
+                            return;
+                        }
+                        if (j == Long.MAX_VALUE) {
+                            requestInfinite();
+                            return;
+                        }
+                        if (!this.firstRequest) {
+                            if (j >= Long.MAX_VALUE / ((long) OperatorBufferWithSize.this.skip)) {
+                                requestInfinite();
+                                return;
+                            } else {
+                                producer.request(((long) OperatorBufferWithSize.this.skip) * j);
+                                return;
+                            }
+                        }
+                        this.firstRequest = false;
+                        long j2 = j - 1;
+                        if (j2 >= (Long.MAX_VALUE - ((long) OperatorBufferWithSize.this.count)) / ((long) OperatorBufferWithSize.this.skip)) {
+                            requestInfinite();
+                        } else {
+                            producer.request(((long) OperatorBufferWithSize.this.count) + (((long) OperatorBufferWithSize.this.skip) * j2));
+                        }
+                    }
+                });
+            }
+        };
+    }
+}

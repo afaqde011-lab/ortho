@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="15.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/relative_title" android:background="@drawable/sub_follow" android:layout_width="wrap_content" android:layout_height="100.0dp" />
+    <ScrollView android:id="@id/scrollView1" android:scrollbars="none" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-12.0dp">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <ImageView android:id="@id/facebook" android:background="@drawable/sub_fo_face_selector" android:layout_width="wrap_content" android:layout_height="80.0dp" android:layout_marginLeft="-3.0dp" android:layout_marginRight="50.0dp" android:contentDescription="الفيسبوك" />
+            <ImageView android:id="@id/twitter" android:background="@drawable/sub_fo_twitter_selector" android:layout_width="wrap_content" android:layout_height="80.0dp" android:layout_marginLeft="-3.0dp" android:layout_marginTop="-14.0dp" android:layout_marginRight="50.0dp" android:contentDescription="تويتر" />
+            <ImageView android:id="@id/web" android:background="@drawable/sub_fo_web_selector" android:layout_width="wrap_content" android:layout_height="80.0dp" android:layout_marginLeft="-3.0dp" android:layout_marginTop="-14.0dp" android:layout_marginRight="50.0dp" android:contentDescription="موقعنا" />
+            <ImageView android:id="@id/raslna" android:background="@drawable/sub_fo_raslna_selector" android:layout_width="wrap_content" android:layout_height="80.0dp" android:layout_marginLeft="-3.0dp" android:layout_marginTop="-14.0dp" android:layout_marginRight="50.0dp" android:contentDescription="راسلنا" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

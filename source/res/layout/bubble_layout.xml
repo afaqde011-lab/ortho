@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.app.orsozoxi.Alarm.Bubbles.BubbleLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:layout_gravity="right" android:id="@id/avatar" android:layout_width="50.0dp" android:layout_height="50.0dp" android:layout_marginRight="10.0dp" android:src="@drawable/chathead" />
+    <TextView android:textSize="15.0sp" android:textColor="@color/white" android:layout_gravity="right" android:id="@id/tv_counter" android:background="@drawable/bubble_counter_bkg" android:paddingLeft="4.0dp" android:paddingRight="4.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="2.0dp" android:layout_marginTop="2.0dp" android:layout_marginRight="10.0dp" android:text="1" />
+    <ScrollView android:id="@id/scrollView1" android:background="@drawable/bubble_rounded" android:padding="5.0dp" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="5.0dp" android:layout_marginTop="54.0dp" android:layout_marginRight="5.0dp" android:minHeight="200.0dp">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <TextView android:textSize="20.0sp" android:textColor="@color/black" android:id="@id/tv_message" android:paddingLeft="4.0dp" android:paddingRight="4.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="2.0dp" android:layout_marginTop="2.0dp" android:text="" />
+            <ImageView android:layout_gravity="center" android:id="@id/btn_share" android:background="@null" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="15.0dp" />
+        </LinearLayout>
+    </ScrollView>
+</com.app.orsozoxi.Alarm.Bubbles.BubbleLayout>

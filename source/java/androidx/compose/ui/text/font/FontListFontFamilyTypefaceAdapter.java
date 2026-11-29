@@ -1,0 +1,254 @@
+package androidx.compose.ui.text.font;
+
+import androidx.collection.MutableScatterSet;
+import androidx.compose.ui.text.platform.DispatcherKt;
+import java.util.ArrayList;
+import java.util.List;
+import kotlin.Metadata;
+import kotlin.Pair;
+import kotlin.ResultKt;
+import kotlin.TuplesKt;
+import kotlin.Unit;
+import kotlin.collections.CollectionsKt;
+import kotlin.coroutines.Continuation;
+import kotlin.coroutines.CoroutineContext;
+import kotlin.coroutines.EmptyCoroutineContext;
+import kotlin.coroutines.intrinsics.IntrinsicsKt;
+import kotlin.coroutines.jvm.internal.DebugMetadata;
+import kotlin.coroutines.jvm.internal.SuspendLambda;
+import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
+import kotlin.jvm.internal.DefaultConstructorMarker;
+import kotlinx.coroutines.AwaitKt;
+import kotlinx.coroutines.BuildersKt;
+import kotlinx.coroutines.CoroutineExceptionHandler;
+import kotlinx.coroutines.CoroutineScope;
+import kotlinx.coroutines.CoroutineScopeKt;
+import kotlinx.coroutines.CoroutineStart;
+import kotlinx.coroutines.Job;
+import kotlinx.coroutines.SupervisorKt;
+
+/* JADX INFO: compiled from: FontListFontFamilyTypefaceAdapter.kt */
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes3.dex */
+@Metadata(d1 = {"\u0000R\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0000\n\u0002\b\u0002\b\u0000\u0018\u0000 \u001a2\u00020\u0001:\u0001\u001aB\u0019\u0012\b\b\u0002\u0010\u0002\u001a\u00020\u0003\u0012\b\b\u0002\u0010\u0004\u001a\u00020\u0005¢\u0006\u0002\u0010\u0006J\u001e\u0010\t\u001a\u00020\n2\u0006\u0010\u000b\u001a\u00020\f2\u0006\u0010\r\u001a\u00020\u000eH\u0086@¢\u0006\u0002\u0010\u000fJB\u0010\u0010\u001a\u0004\u0018\u00010\u00112\u0006\u0010\u0012\u001a\u00020\u00132\u0006\u0010\u0014\u001a\u00020\u000e2\u0012\u0010\u0015\u001a\u000e\u0012\u0004\u0012\u00020\u0017\u0012\u0004\u0012\u00020\n0\u00162\u0012\u0010\u0018\u001a\u000e\u0012\u0004\u0012\u00020\u0013\u0012\u0004\u0012\u00020\u00190\u0016H\u0016R\u000e\u0010\u0007\u001a\u00020\bX\u0082\u000e¢\u0006\u0002\n\u0000R\u000e\u0010\u0002\u001a\u00020\u0003X\u0082\u0004¢\u0006\u0002\n\u0000¨\u0006\u001b"}, d2 = {"Landroidx/compose/ui/text/font/FontListFontFamilyTypefaceAdapter;", "Landroidx/compose/ui/text/font/FontFamilyTypefaceAdapter;", "asyncTypefaceCache", "Landroidx/compose/ui/text/font/AsyncTypefaceCache;", "injectedContext", "Lkotlin/coroutines/CoroutineContext;", "(Landroidx/compose/ui/text/font/AsyncTypefaceCache;Lkotlin/coroutines/CoroutineContext;)V", "asyncLoadScope", "Lkotlinx/coroutines/CoroutineScope;", "preload", "", "family", "Landroidx/compose/ui/text/font/FontFamily;", "resourceLoader", "Landroidx/compose/ui/text/font/PlatformFontLoader;", "(Landroidx/compose/ui/text/font/FontFamily;Landroidx/compose/ui/text/font/PlatformFontLoader;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;", "resolve", "Landroidx/compose/ui/text/font/TypefaceResult;", "typefaceRequest", "Landroidx/compose/ui/text/font/TypefaceRequest;", "platformFontLoader", "onAsyncCompletion", "Lkotlin/Function1;", "Landroidx/compose/ui/text/font/TypefaceResult$Immutable;", "createDefaultTypeface", "", "Companion", "ui-text_release"}, k = 1, mv = {1, 9, 0}, xi = 48)
+public final class FontListFontFamilyTypefaceAdapter implements FontFamilyTypefaceAdapter {
+    private CoroutineScope asyncLoadScope;
+    private final AsyncTypefaceCache asyncTypefaceCache;
+
+    /* JADX INFO: renamed from: Companion, reason: from kotlin metadata */
+    public static final Companion INSTANCE = new Companion(null);
+    public static final int $stable = 8;
+    private static final FontMatcher fontMatcher = new FontMatcher();
+    private static final CoroutineExceptionHandler DropExceptionHandler = new FontListFontFamilyTypefaceAdapter$special$$inlined$CoroutineExceptionHandler$1(CoroutineExceptionHandler.Key);
+
+    /* JADX INFO: compiled from: FontListFontFamilyTypefaceAdapter.kt */
+    @Metadata(d1 = {"\u0000\u001c\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0002\b\u0003\b\u0086\u0003\u0018\u00002\u00020\u0001B\u0007\b\u0002¢\u0006\u0002\u0010\u0002R\u0011\u0010\u0003\u001a\u00020\u0004¢\u0006\b\n\u0000\u001a\u0004\b\u0005\u0010\u0006R\u0011\u0010\u0007\u001a\u00020\b¢\u0006\b\n\u0000\u001a\u0004\b\t\u0010\n¨\u0006\u000b"}, d2 = {"Landroidx/compose/ui/text/font/FontListFontFamilyTypefaceAdapter$Companion;", "", "()V", "DropExceptionHandler", "Lkotlinx/coroutines/CoroutineExceptionHandler;", "getDropExceptionHandler", "()Lkotlinx/coroutines/CoroutineExceptionHandler;", "fontMatcher", "Landroidx/compose/ui/text/font/FontMatcher;", "getFontMatcher", "()Landroidx/compose/ui/text/font/FontMatcher;", "ui-text_release"}, k = 1, mv = {1, 9, 0}, xi = 48)
+    public static final class Companion {
+        private Companion() {
+        }
+
+        public /* synthetic */ Companion(DefaultConstructorMarker defaultConstructorMarker) {
+            this();
+        }
+
+        public final CoroutineExceptionHandler getDropExceptionHandler() {
+            return FontListFontFamilyTypefaceAdapter.DropExceptionHandler;
+        }
+
+        public final FontMatcher getFontMatcher() {
+            return FontListFontFamilyTypefaceAdapter.fontMatcher;
+        }
+    }
+
+    /* JADX INFO: renamed from: androidx.compose.ui.text.font.FontListFontFamilyTypefaceAdapter$preload$3, reason: invalid class name */
+    /* JADX INFO: compiled from: FontListFontFamilyTypefaceAdapter.kt */
+    @Metadata(d1 = {"\u0000\n\n\u0000\n\u0002\u0010\u0002\n\u0002\u0018\u0002\u0010\u0000\u001a\u00020\u0001*\u00020\u0002H\u008a@"}, d2 = {"<anonymous>", "", "Lkotlinx/coroutines/CoroutineScope;"}, k = 3, mv = {1, 9, 0}, xi = 48)
+    @DebugMetadata(c = "androidx.compose.ui.text.font.FontListFontFamilyTypefaceAdapter$preload$3", f = "FontListFontFamilyTypefaceAdapter.kt", i = {}, l = {120}, m = "invokeSuspend", n = {}, s = {})
+    static final class AnonymousClass3 extends SuspendLambda implements Function2<CoroutineScope, Continuation<? super Unit>, Object> {
+        final /* synthetic */ List<Font> $asyncLoads;
+        final /* synthetic */ PlatformFontLoader $resourceLoader;
+        private /* synthetic */ Object L$0;
+        int label;
+        final /* synthetic */ FontListFontFamilyTypefaceAdapter this$0;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        AnonymousClass3(List<Font> list, FontListFontFamilyTypefaceAdapter fontListFontFamilyTypefaceAdapter, PlatformFontLoader platformFontLoader, Continuation<? super AnonymousClass3> continuation) {
+            super(2, continuation);
+            this.$asyncLoads = list;
+            this.this$0 = fontListFontFamilyTypefaceAdapter;
+            this.$resourceLoader = platformFontLoader;
+        }
+
+        public final Continuation<Unit> create(Object obj, Continuation<?> continuation) {
+            Continuation<Unit> anonymousClass3 = new AnonymousClass3(this.$asyncLoads, this.this$0, this.$resourceLoader, continuation);
+            anonymousClass3.L$0 = obj;
+            return anonymousClass3;
+        }
+
+        public final Object invoke(CoroutineScope coroutineScope, Continuation<? super Unit> continuation) {
+            return create(coroutineScope, continuation).invokeSuspend(Unit.INSTANCE);
+        }
+
+        public final Object invokeSuspend(Object obj) {
+            Object coroutine_suspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+            int i = this.label;
+            if (i == 0) {
+                ResultKt.throwOnFailure(obj);
+                CoroutineScope coroutineScope = (CoroutineScope) this.L$0;
+                List<Font> list = this.$asyncLoads;
+                MutableScatterSet mutableScatterSet = new MutableScatterSet(list.size());
+                ArrayList arrayList = new ArrayList(list.size());
+                int size = list.size();
+                for (int i2 = 0; i2 < size; i2++) {
+                    Font font = list.get(i2);
+                    if (mutableScatterSet.add(font)) {
+                        arrayList.add(font);
+                    }
+                }
+                ArrayList arrayList2 = arrayList;
+                FontListFontFamilyTypefaceAdapter fontListFontFamilyTypefaceAdapter = this.this$0;
+                PlatformFontLoader platformFontLoader = this.$resourceLoader;
+                ArrayList arrayList3 = new ArrayList(arrayList2.size());
+                int size2 = arrayList2.size();
+                for (int i3 = 0; i3 < size2; i3++) {
+                    arrayList3.add(BuildersKt.async$default(coroutineScope, (CoroutineContext) null, (CoroutineStart) null, new FontListFontFamilyTypefaceAdapter$preload$3$2$1(fontListFontFamilyTypefaceAdapter, (Font) arrayList2.get(i3), platformFontLoader, null), 3, (Object) null));
+                }
+                this.label = 1;
+                if (AwaitKt.joinAll(arrayList3, (Continuation) this) == coroutine_suspended) {
+                    return coroutine_suspended;
+                }
+            } else {
+                if (i != 1) {
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                }
+                ResultKt.throwOnFailure(obj);
+            }
+            return Unit.INSTANCE;
+        }
+    }
+
+    /* JADX INFO: renamed from: androidx.compose.ui.text.font.FontListFontFamilyTypefaceAdapter$resolve$1, reason: invalid class name */
+    /* JADX INFO: compiled from: FontListFontFamilyTypefaceAdapter.kt */
+    @Metadata(d1 = {"\u0000\n\n\u0000\n\u0002\u0010\u0002\n\u0002\u0018\u0002\u0010\u0000\u001a\u00020\u0001*\u00020\u0002H\u008a@"}, d2 = {"<anonymous>", "", "Lkotlinx/coroutines/CoroutineScope;"}, k = 3, mv = {1, 9, 0}, xi = 48)
+    @DebugMetadata(c = "androidx.compose.ui.text.font.FontListFontFamilyTypefaceAdapter$resolve$1", f = "FontListFontFamilyTypefaceAdapter.kt", i = {}, l = {159}, m = "invokeSuspend", n = {}, s = {})
+    static final class AnonymousClass1 extends SuspendLambda implements Function2<CoroutineScope, Continuation<? super Unit>, Object> {
+        final /* synthetic */ AsyncFontListLoader $asyncLoader;
+        int label;
+
+        /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+        AnonymousClass1(AsyncFontListLoader asyncFontListLoader, Continuation<? super AnonymousClass1> continuation) {
+            super(2, continuation);
+            this.$asyncLoader = asyncFontListLoader;
+        }
+
+        public final Continuation<Unit> create(Object obj, Continuation<?> continuation) {
+            return new AnonymousClass1(this.$asyncLoader, continuation);
+        }
+
+        public final Object invoke(CoroutineScope coroutineScope, Continuation<? super Unit> continuation) {
+            return create(coroutineScope, continuation).invokeSuspend(Unit.INSTANCE);
+        }
+
+        public final Object invokeSuspend(Object obj) {
+            Object coroutine_suspended = IntrinsicsKt.getCOROUTINE_SUSPENDED();
+            int i = this.label;
+            if (i == 0) {
+                ResultKt.throwOnFailure(obj);
+                this.label = 1;
+                if (this.$asyncLoader.load((Continuation) this) == coroutine_suspended) {
+                    return coroutine_suspended;
+                }
+            } else {
+                if (i != 1) {
+                    throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
+                }
+                ResultKt.throwOnFailure(obj);
+            }
+            return Unit.INSTANCE;
+        }
+    }
+
+    /* JADX WARN: Illegal instructions before constructor call */
+    public FontListFontFamilyTypefaceAdapter() {
+        AsyncTypefaceCache asyncTypefaceCache = null;
+        this(asyncTypefaceCache, asyncTypefaceCache, 3, asyncTypefaceCache);
+    }
+
+    public FontListFontFamilyTypefaceAdapter(AsyncTypefaceCache asyncTypefaceCache, CoroutineContext coroutineContext) {
+        this.asyncTypefaceCache = asyncTypefaceCache;
+        this.asyncLoadScope = CoroutineScopeKt.CoroutineScope(DropExceptionHandler.plus(DispatcherKt.getFontCacheManagementDispatcher()).plus(coroutineContext).plus(SupervisorKt.SupervisorJob(coroutineContext.get(Job.Key))));
+    }
+
+    public /* synthetic */ FontListFontFamilyTypefaceAdapter(AsyncTypefaceCache asyncTypefaceCache, CoroutineContext coroutineContext, int i, DefaultConstructorMarker defaultConstructorMarker) {
+        this((i & 1) != 0 ? new AsyncTypefaceCache() : asyncTypefaceCache, (i & 2) != 0 ? (CoroutineContext) EmptyCoroutineContext.INSTANCE : coroutineContext);
+    }
+
+    public final Object preload(FontFamily fontFamily, PlatformFontLoader platformFontLoader, Continuation<? super Unit> continuation) {
+        FontFamily fontFamily2 = fontFamily;
+        if (!(fontFamily2 instanceof FontListFontFamily)) {
+            return Unit.INSTANCE;
+        }
+        FontListFontFamily fontListFontFamily = (FontListFontFamily) fontFamily2;
+        List<Font> fonts = fontListFontFamily.getFonts();
+        List<Font> fonts2 = fontListFontFamily.getFonts();
+        ArrayList arrayList = new ArrayList(fonts2.size());
+        int size = fonts2.size();
+        for (int i = 0; i < size; i++) {
+            Font font = fonts2.get(i);
+            if (FontLoadingStrategy.m611equalsimpl0(font.getLoadingStrategy(), FontLoadingStrategy.INSTANCE.m615getAsyncPKNRLFQ())) {
+                arrayList.add(TuplesKt.to(font.getWeight(), FontStyle.m621boximpl(font.getStyle())));
+            }
+        }
+        ArrayList arrayList2 = arrayList;
+        MutableScatterSet mutableScatterSet = new MutableScatterSet(arrayList2.size());
+        ArrayList arrayList3 = new ArrayList(arrayList2.size());
+        int size2 = arrayList2.size();
+        for (int i2 = 0; i2 < size2; i2++) {
+            Object obj = arrayList2.get(i2);
+            if (mutableScatterSet.add((Pair) obj)) {
+                arrayList3.add(obj);
+            }
+        }
+        ArrayList arrayList4 = arrayList3;
+        ArrayList arrayList5 = new ArrayList();
+        int size3 = arrayList4.size();
+        int i3 = 0;
+        while (i3 < size3) {
+            Pair pair = (Pair) arrayList4.get(i3);
+            FontWeight fontWeight = (FontWeight) pair.component1();
+            int iM627unboximpl = ((FontStyle) pair.component2()).m627unboximpl();
+            List list = (List) FontListFontFamilyTypefaceAdapterKt.firstImmediatelyAvailable(fontMatcher.m620matchFontRetOiIg(fonts, fontWeight, iM627unboximpl), new TypefaceRequest(fontFamily2, fontWeight, iM627unboximpl, FontSynthesis.INSTANCE.m641getAllGVVA2EU(), platformFontLoader.getCacheKey(), null), this.asyncTypefaceCache, platformFontLoader, new Function1<TypefaceRequest, Unit>() { // from class: androidx.compose.ui.text.font.FontListFontFamilyTypefaceAdapter$preload$2$1
+                public /* bridge */ /* synthetic */ Object invoke(Object obj2) {
+                    invoke((TypefaceRequest) obj2);
+                    return Unit.INSTANCE;
+                }
+
+                public final void invoke(TypefaceRequest typefaceRequest) {
+                }
+            }).component1();
+            if (list != null) {
+                arrayList5.add(CollectionsKt.first(list));
+            }
+            i3++;
+            fontFamily2 = fontFamily;
+        }
+        Object objCoroutineScope = CoroutineScopeKt.coroutineScope(new AnonymousClass3(arrayList5, this, platformFontLoader, null), continuation);
+        return objCoroutineScope == IntrinsicsKt.getCOROUTINE_SUSPENDED() ? objCoroutineScope : Unit.INSTANCE;
+    }
+
+    @Override // androidx.compose.ui.text.font.FontFamilyTypefaceAdapter
+    public TypefaceResult resolve(TypefaceRequest typefaceRequest, PlatformFontLoader platformFontLoader, Function1<? super TypefaceResult.Immutable, Unit> onAsyncCompletion, Function1<? super TypefaceRequest, ? extends Object> createDefaultTypeface) {
+        if (!(typefaceRequest.getFontFamily() instanceof FontListFontFamily)) {
+            return null;
+        }
+        Pair pairFirstImmediatelyAvailable = FontListFontFamilyTypefaceAdapterKt.firstImmediatelyAvailable(fontMatcher.m620matchFontRetOiIg(((FontListFontFamily) typefaceRequest.getFontFamily()).getFonts(), typefaceRequest.getFontWeight(), typefaceRequest.m669getFontStyle_LCdwA()), typefaceRequest, this.asyncTypefaceCache, platformFontLoader, createDefaultTypeface);
+        List list = (List) pairFirstImmediatelyAvailable.component1();
+        Object objComponent2 = pairFirstImmediatelyAvailable.component2();
+        if (list == null) {
+            return new TypefaceResult.Immutable(objComponent2, false, 2, null);
+        }
+        AsyncFontListLoader asyncFontListLoader = new AsyncFontListLoader(list, objComponent2, typefaceRequest, this.asyncTypefaceCache, onAsyncCompletion, platformFontLoader);
+        BuildersKt.launch$default(this.asyncLoadScope, (CoroutineContext) null, CoroutineStart.UNDISPATCHED, new AnonymousClass1(asyncFontListLoader, null), 1, (Object) null);
+        return new TypefaceResult.Async(asyncFontListLoader);
+    }
+}

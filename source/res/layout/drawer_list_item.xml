@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:pixlui="http://schemas.android.com/apk/com.neopixl.pixlui">
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="@dimen/horizontal_margin" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/horizontal_margin">
+        <ImageView android:id="@id/icon" android:layout_width="@dimen/navigation_drawer_icon_size" android:layout_height="@dimen/navigation_drawer_icon_size" />
+        <TextView android:textAppearance="@style/Text.Big" android:textColor="@color/drawer_text" android:gravity="center_vertical" android:id="@id/title" android:paddingLeft="@dimen/icon_text_margin" android:paddingRight="@dimen/horizontal_margin" android:layout_width="0.0dp" android:layout_height="@dimen/navigation_drawer_line_height" android:layout_weight="1.0" android:paddingStart="@dimen/icon_text_margin" android:paddingEnd="@dimen/horizontal_margin" />
+        <TextView android:textAppearance="@style/Text.Small" android:textColor="@color/white" android:gravity="center" android:layout_gravity="center_vertical" android:id="@id/count" android:background="@drawable/category_count_bg" android:paddingLeft="7.0dp" android:paddingTop="1.0dp" android:paddingRight="7.0dp" android:paddingBottom="1.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="@dimen/horizontal_margin" android:paddingStart="7.0dp" android:paddingEnd="7.0dp" android:layout_marginEnd="@dimen/horizontal_margin" />
+    </LinearLayout>
+</LinearLayout>

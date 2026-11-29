@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:gravity="right" android:id="@id/item" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="5.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textAppearance="?android:textAppearanceMedium" android:textSize="25.0dp" android:textColor="#ffffff" android:ellipsize="end" android:layout_gravity="center_vertical" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="5.0dp" android:text="اليوم" android:layout_toLeftOf="@id/imageView1" android:layout_toRightOf="@id/btn_share" android:layout_centerVertical="true" />
+    <ImageView android:id="@id/imageView1" android:background="@drawable/images" android:layout_width="50.0dp" android:layout_height="60.0dp" android:layout_alignParentRight="true" />
+    <ImageView android:id="@id/btn_edit" android:background="@null" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_toRightOf="@id/btn_delete" android:layout_centerVertical="true" />
+    <ImageView android:id="@id/btn_share" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@null" android:layout_toRightOf="@id/btn_edit" android:layout_centerVertical="true" />
+    <ImageView android:id="@id/btn_delete" android:background="@null" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentLeft="true" android:layout_centerVertical="true" />
+</RelativeLayout>

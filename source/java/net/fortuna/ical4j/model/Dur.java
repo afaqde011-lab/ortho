@@ -1,0 +1,291 @@
+package net.fortuna.ical4j.model;
+
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
+import java.util.StringTokenizer;
+import net.fortuna.ical4j.util.Dates;
+import org.apache.commons.codec.language.Soundex;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.slf4j.Marker;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes6.dex */
+@Deprecated
+public class Dur implements Comparable<Dur>, Serializable {
+    private static final int DAYS_PER_WEEK = 7;
+    private static final int DAYS_PER_YEAR = 365;
+    private static final int HOURS_PER_DAY = 24;
+    private static final int MINUTES_PER_HOUR = 60;
+    private static final int SECONDS_PER_MINUTE = 60;
+    private static final long serialVersionUID = 5013232281547134583L;
+    private int days;
+    private int hours;
+    private int minutes;
+    private boolean negative;
+    private int seconds;
+    private int weeks;
+
+    public Dur(int i) {
+        this.weeks = Math.abs(i);
+        this.days = 0;
+        this.hours = 0;
+        this.minutes = 0;
+        this.seconds = 0;
+        this.negative = i < 0;
+    }
+
+    public Dur(int i, int i2, int i3, int i4) {
+        if ((i < 0 || i2 < 0 || i3 < 0 || i4 < 0) && (i > 0 || i2 > 0 || i3 > 0 || i4 > 0)) {
+            throw new IllegalArgumentException("Invalid duration representation");
+        }
+        this.weeks = 0;
+        this.days = Math.abs(i);
+        this.hours = Math.abs(i2);
+        this.minutes = Math.abs(i3);
+        this.seconds = Math.abs(i4);
+        this.negative = i < 0 || i2 < 0 || i3 < 0 || i4 < 0;
+    }
+
+    public Dur(String str) {
+        this.negative = false;
+        this.weeks = 0;
+        this.days = 0;
+        this.hours = 0;
+        this.minutes = 0;
+        this.seconds = 0;
+        StringTokenizer stringTokenizer = new StringTokenizer(str, "+-PWDTHMS", true);
+        String str2 = null;
+        while (stringTokenizer.hasMoreTokens()) {
+            String strNextToken = stringTokenizer.nextToken();
+            if (Marker.ANY_NON_NULL_MARKER.equals(strNextToken)) {
+                this.negative = false;
+            } else if ("-".equals(strNextToken)) {
+                this.negative = true;
+            } else if ("W".equals(strNextToken)) {
+                this.weeks = Integer.parseInt(str2);
+            } else if ("D".equals(strNextToken)) {
+                this.days = Integer.parseInt(str2);
+            } else if ("H".equals(strNextToken)) {
+                this.hours = Integer.parseInt(str2);
+            } else if ("M".equals(strNextToken)) {
+                this.minutes = Integer.parseInt(str2);
+            } else if ("S".equals(strNextToken)) {
+                this.seconds = Integer.parseInt(str2);
+            }
+            str2 = strNextToken;
+        }
+    }
+
+    public Dur(java.util.Date date, java.util.Date date2) {
+        boolean z = date.compareTo(date2) > 0;
+        this.negative = z;
+        if (z) {
+            date2 = date;
+            date = date2;
+        }
+        java.util.Calendar calendarInstance = date instanceof Date ? Dates.getCalendarInstance((Date) date) : java.util.Calendar.getInstance();
+        calendarInstance.setTime(date);
+        java.util.Calendar calendar = java.util.Calendar.getInstance(calendarInstance.getTimeZone());
+        calendar.setTime(date2);
+        long j = 0;
+        for (int i = calendar.get(1) - calendarInstance.get(1); i > 0; i = calendar.get(1) - calendarInstance.get(1)) {
+            int i2 = i * DAYS_PER_YEAR;
+            calendarInstance.add(5, i2);
+            j += (long) i2;
+        }
+        long j2 = ((((((j + ((long) (calendar.get(6) - calendarInstance.get(6)))) * 24) + ((long) (calendar.get(11) - calendarInstance.get(11)))) * 60) + ((long) (calendar.get(12) - calendarInstance.get(12)))) * 60) + ((long) (calendar.get(13) - calendarInstance.get(13)));
+        int i3 = (int) (j2 % 60);
+        this.seconds = i3;
+        long j3 = j2 / 60;
+        int i4 = (int) (j3 % 60);
+        this.minutes = i4;
+        long j4 = j3 / 60;
+        int i5 = (int) (j4 % 24);
+        this.hours = i5;
+        int i6 = (int) (j4 / 24);
+        this.days = i6;
+        this.weeks = 0;
+        if (i3 == 0 && i4 == 0 && i5 == 0 && i6 % 7 == 0) {
+            this.weeks = i6 / 7;
+            this.days = 0;
+        }
+    }
+
+    private void readObject(ObjectInputStream objectInputStream) throws ClassNotFoundException, IOException {
+        objectInputStream.defaultReadObject();
+    }
+
+    public final Dur add(Dur dur) {
+        int i;
+        int i2;
+        int i3;
+        Dur dur2;
+        int i4;
+        if ((!isNegative() && dur.isNegative()) || (isNegative() && !dur.isNegative())) {
+            throw new IllegalArgumentException("Cannot add a negative and a positive duration");
+        }
+        int i5 = this.weeks;
+        if (i5 <= 0 || (i4 = dur.weeks) <= 0) {
+            int i6 = i5 > 0 ? (i5 * 7) + this.days : this.days;
+            int i7 = this.hours;
+            int i8 = this.minutes;
+            int i9 = this.seconds;
+            int i10 = dur.seconds;
+            if ((i9 + i10) / 60 > 0) {
+                i8 += (i9 + i10) / 60;
+                i = (i9 + i10) % 60;
+            } else {
+                i = i9 + i10;
+            }
+            int i11 = dur.minutes;
+            if ((i8 + i11) / 60 > 0) {
+                i7 += (i8 + i11) / 60;
+                i2 = (i8 + i11) % 60;
+            } else {
+                i2 = i8 + i11;
+            }
+            int i12 = dur.hours;
+            if ((i7 + i12) / 24 > 0) {
+                i6 += (i7 + i12) / 24;
+                i3 = (i7 + i12) % 24;
+            } else {
+                i3 = i7 + i12;
+            }
+            int i13 = dur.weeks;
+            dur2 = new Dur(i6 + (i13 > 0 ? (i13 * 7) + dur.days : dur.days), i3, i2, i);
+        } else {
+            dur2 = new Dur(i5 + i4);
+        }
+        dur2.negative = this.negative;
+        return dur2;
+    }
+
+    @Override // java.lang.Comparable
+    public final int compareTo(Dur dur) {
+        int seconds;
+        int seconds2;
+        if (isNegative() != dur.isNegative()) {
+            return isNegative() ? Integer.MIN_VALUE : Integer.MAX_VALUE;
+        }
+        if (getWeeks() != dur.getWeeks()) {
+            seconds = getWeeks();
+            seconds2 = dur.getWeeks();
+        } else if (getDays() != dur.getDays()) {
+            seconds = getDays();
+            seconds2 = dur.getDays();
+        } else if (getHours() != dur.getHours()) {
+            seconds = getHours();
+            seconds2 = dur.getHours();
+        } else if (getMinutes() != dur.getMinutes()) {
+            seconds = getMinutes();
+            seconds2 = dur.getMinutes();
+        } else {
+            seconds = getSeconds();
+            seconds2 = dur.getSeconds();
+        }
+        int i = seconds - seconds2;
+        return isNegative() ? -i : i;
+    }
+
+    public boolean equals(Object obj) {
+        if (obj instanceof Dur) {
+            return ((Dur) obj).compareTo(this) == 0;
+        }
+        return super.equals(obj);
+    }
+
+    public final int getDays() {
+        return this.days;
+    }
+
+    public final int getHours() {
+        return this.hours;
+    }
+
+    public final int getMinutes() {
+        return this.minutes;
+    }
+
+    public final int getSeconds() {
+        return this.seconds;
+    }
+
+    public final java.util.Date getTime(java.util.Date date) {
+        java.util.Calendar calendarInstance = date instanceof Date ? Dates.getCalendarInstance((Date) date) : java.util.Calendar.getInstance();
+        calendarInstance.setTime(date);
+        if (isNegative()) {
+            calendarInstance.add(3, -this.weeks);
+            calendarInstance.add(7, -this.days);
+            calendarInstance.add(11, -this.hours);
+            calendarInstance.add(12, -this.minutes);
+            calendarInstance.add(13, -this.seconds);
+        } else {
+            calendarInstance.add(3, this.weeks);
+            calendarInstance.add(7, this.days);
+            calendarInstance.add(11, this.hours);
+            calendarInstance.add(12, this.minutes);
+            calendarInstance.add(13, this.seconds);
+        }
+        return calendarInstance.getTime();
+    }
+
+    public final int getWeeks() {
+        return this.weeks;
+    }
+
+    public int hashCode() {
+        return new HashCodeBuilder().append(this.weeks).append(this.days).append(this.hours).append(this.minutes).append(this.seconds).append(this.negative).toHashCode();
+    }
+
+    public final boolean isNegative() {
+        return this.negative;
+    }
+
+    public final Dur negate() {
+        Dur dur = new Dur(this.days, this.hours, this.minutes, this.seconds);
+        dur.weeks = this.weeks;
+        dur.negative = !this.negative;
+        return dur;
+    }
+
+    public final String toString() {
+        StringBuilder sb = new StringBuilder();
+        if (this.negative) {
+            sb.append(Soundex.SILENT_MARKER);
+        }
+        sb.append('P');
+        int i = this.weeks;
+        if (i > 0) {
+            sb.append(i);
+            sb.append('W');
+        } else {
+            int i2 = this.days;
+            if (i2 > 0) {
+                sb.append(i2);
+                sb.append('D');
+            }
+            if (this.hours > 0 || this.minutes > 0 || this.seconds > 0) {
+                sb.append('T');
+                int i3 = this.hours;
+                if (i3 > 0) {
+                    sb.append(i3);
+                    sb.append('H');
+                }
+                int i4 = this.minutes;
+                if (i4 > 0) {
+                    sb.append(i4);
+                    sb.append('M');
+                }
+                int i5 = this.seconds;
+                if (i5 > 0) {
+                    sb.append(i5);
+                    sb.append('S');
+                }
+            }
+            if (this.hours + this.minutes + this.seconds + this.days + this.weeks == 0) {
+                sb.append("T0S");
+            }
+        }
+        return sb.toString();
+    }
+}

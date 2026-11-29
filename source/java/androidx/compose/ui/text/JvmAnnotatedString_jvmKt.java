@@ -1,0 +1,76 @@
+package androidx.compose.ui.text;
+
+import androidx.constraintlayout.core.motion.utils.TypedValues;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import kotlin.Metadata;
+import kotlin.Pair;
+import kotlin.TuplesKt;
+import kotlin.collections.CollectionsKt;
+import kotlin.collections.MapsKt;
+import kotlin.collections.SetsKt;
+import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function3;
+import kotlin.jvm.internal.Intrinsics;
+import kotlin.jvm.internal.Ref;
+
+/* JADX INFO: compiled from: JvmAnnotatedString.jvm.kt */
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes3.dex */
+@Metadata(d1 = {"\u0000*\n\u0000\n\u0002\u0010\u0002\n\u0000\n\u0002\u0010 \n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\u0010\b\n\u0000\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0010\u000e\n\u0000\u001a*\u0010\u0000\u001a\u00020\u00012\u0012\u0010\u0002\u001a\u000e\u0012\b\u0012\u0006\u0012\u0002\b\u00030\u0004\u0018\u00010\u00032\f\u0010\u0005\u001a\b\u0012\u0004\u0012\u00020\u00070\u0006H\u0002\u001a,\u0010\b\u001a\u00020\t*\u00020\t2\u001e\u0010\b\u001a\u001a\u0012\u0004\u0012\u00020\u000b\u0012\u0004\u0012\u00020\u0007\u0012\u0004\u0012\u00020\u0007\u0012\u0004\u0012\u00020\u000b0\nH\u0000¨\u0006\f"}, d2 = {"collectRangeTransitions", "", "ranges", "", "Landroidx/compose/ui/text/AnnotatedString$Range;", TypedValues.AttributesType.S_TARGET, "Ljava/util/SortedSet;", "", "transform", "Landroidx/compose/ui/text/AnnotatedString;", "Lkotlin/Function3;", "", "ui-text_release"}, k = 2, mv = {1, 9, 0}, xi = 48)
+public final class JvmAnnotatedString_jvmKt {
+    private static final void collectRangeTransitions(List<? extends AnnotatedString.Range<?>> list, SortedSet<Integer> sortedSet) {
+        if (list != null) {
+            int size = list.size();
+            for (int i = 0; i < size; i++) {
+                AnnotatedString.Range<?> range = list.get(i);
+                sortedSet.add(Integer.valueOf(range.getStart()));
+                sortedSet.add(Integer.valueOf(range.getEnd()));
+            }
+        }
+    }
+
+    public static final AnnotatedString transform(final AnnotatedString annotatedString, final Function3<? super String, ? super Integer, ? super Integer, String> function3) {
+        ArrayList arrayList;
+        TreeSet treeSetSortedSetOf = SetsKt.sortedSetOf(new Integer[]{0, Integer.valueOf(annotatedString.getText().length())});
+        collectRangeTransitions(annotatedString.getAnnotations$ui_text_release(), treeSetSortedSetOf);
+        final Ref.ObjectRef objectRef = new Ref.ObjectRef();
+        objectRef.element = "";
+        final Map mapMutableMapOf = MapsKt.mutableMapOf(new Pair[]{TuplesKt.to(0, 0)});
+        CollectionsKt.windowed$default(treeSetSortedSetOf, 2, 0, false, new Function1<List<? extends Integer>, Integer>() { // from class: androidx.compose.ui.text.JvmAnnotatedString_jvmKt.transform.1
+            /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+            /* JADX WARN: Multi-variable type inference failed */
+            {
+                super(1);
+            }
+
+            public final Integer invoke(List<Integer> list) {
+                int iIntValue = list.get(0).intValue();
+                int iIntValue2 = list.get(1).intValue();
+                objectRef.element = ((String) objectRef.element) + ((String) function3.invoke(annotatedString.getText(), Integer.valueOf(iIntValue), Integer.valueOf(iIntValue2)));
+                return mapMutableMapOf.put(Integer.valueOf(iIntValue2), Integer.valueOf(((String) objectRef.element).length()));
+            }
+        }, 6, (Object) null);
+        List<AnnotatedString.Range<? extends AnnotatedString.Annotation>> annotations$ui_text_release = annotatedString.getAnnotations$ui_text_release();
+        if (annotations$ui_text_release != null) {
+            ArrayList arrayList2 = new ArrayList(annotations$ui_text_release.size());
+            int size = annotations$ui_text_release.size();
+            for (int i = 0; i < size; i++) {
+                AnnotatedString.Range<? extends AnnotatedString.Annotation> range = annotations$ui_text_release.get(i);
+                AnnotatedString.Annotation item = range.getItem();
+                Object obj = mapMutableMapOf.get(Integer.valueOf(range.getStart()));
+                Intrinsics.checkNotNull(obj);
+                int iIntValue = ((Number) obj).intValue();
+                Object obj2 = mapMutableMapOf.get(Integer.valueOf(range.getEnd()));
+                Intrinsics.checkNotNull(obj2);
+                arrayList2.add(new AnnotatedString.Range(item, iIntValue, ((Number) obj2).intValue()));
+            }
+            arrayList = arrayList2;
+        } else {
+            arrayList = null;
+        }
+        return new AnnotatedString(arrayList, (String) objectRef.element);
+    }
+}

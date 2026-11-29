@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/toolbar_widget"
+    android:background="@color/colorPrimary"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/widget_height"
+    android:elevation="4dp">
+    <ImageView
+        android:gravity="center"
+        android:id="@+id/list"
+        android:background="@drawable/icon_selector"
+        android:padding="10dp"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:src="0x7f080174"
+        android:layout_weight="1"/>
+    <ImageView
+        android:gravity="center"
+        android:id="@+id/add"
+        android:background="@drawable/icon_selector"
+        android:padding="10dp"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:src="0x7f08013d"
+        android:layout_weight="1"/>
+    <ImageView
+        android:gravity="center"
+        android:id="@+id/camera"
+        android:background="@drawable/icon_selector"
+        android:padding="10dp"
+        android:visibility="gone"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:src="0x7f080155"
+        android:layout_weight="1"/>
+</LinearLayout>

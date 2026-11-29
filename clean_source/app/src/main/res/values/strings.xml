@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Values copied from the APK's res/values/strings.xml -->
+<resources>
+    <string name="app_name">أرثوذكسى + القطمارس</string>
+    <string name="app_package">com.app.orsozoxi</string>
+    <string name="orsozoxi_family">أسرة البرنامج</string>
+    <string name="agpya_prays">صلوات الأجبية</string>
+    <string name="psalmody">إبصلمودية</string>
+    <string name="sagda_prays">صلوات السجدة</string>
+    <string name="sanksar_day">سنكسار</string>
+    <string name="biblee">الكتاب المقدس</string>
+    <string name="bible">الأنجيل</string>
+    <string name="e_katamars_a7ad">قطمارس الآحاد</string>
+    <string name="e_katamars_ayam">قطمارس الأيام</string>
+    <string name="home">الرئيسية</string>
+    <string name="more">المزيد</string>
+</resources>

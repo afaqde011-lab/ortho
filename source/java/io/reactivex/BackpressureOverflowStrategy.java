@@ -1,0 +1,8 @@
+package io.reactivex;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes5.dex */
+public enum BackpressureOverflowStrategy {
+    ERROR,
+    DROP_OLDEST,
+    DROP_LATEST
+}

@@ -1,0 +1,417 @@
+package com.ibm.icu.impl;
+
+import com.ibm.icu.text.Normalizer;
+import com.ibm.icu.text.Normalizer2;
+import com.ibm.icu.util.ICUUncheckedIOException;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes4.dex */
+public final class Norm2AllModes {
+    public final ComposeNormalizer2 comp;
+    public final DecomposeNormalizer2 decomp;
+    public final ComposeNormalizer2 fcc;
+    public final FCDNormalizer2 fcd;
+    public final Normalizer2Impl impl;
+    private static CacheBase<String, Norm2AllModes, ByteBuffer> cache = new SoftCache<String, Norm2AllModes, ByteBuffer>() { // from class: com.ibm.icu.impl.Norm2AllModes.1
+        /* JADX INFO: Access modifiers changed from: protected */
+        /* JADX INFO: Thrown type has an unknown type hierarchy: com.ibm.icu.util.ICUUncheckedIOException */
+        @Override // com.ibm.icu.impl.CacheBase
+        public Norm2AllModes createInstance(String str, ByteBuffer byteBuffer) throws ICUUncheckedIOException {
+            Normalizer2Impl normalizer2ImplLoad;
+            if (byteBuffer == null) {
+                normalizer2ImplLoad = new Normalizer2Impl().load(str + ".nrm");
+            } else {
+                normalizer2ImplLoad = new Normalizer2Impl().load(byteBuffer);
+            }
+            return new Norm2AllModes(normalizer2ImplLoad);
+        }
+    };
+    public static final NoopNormalizer2 NOOP_NORMALIZER2 = new NoopNormalizer2();
+
+    public static final class ComposeNormalizer2 extends Normalizer2WithImpl {
+        private final boolean onlyContiguous;
+
+        public ComposeNormalizer2(Normalizer2Impl normalizer2Impl, boolean z) {
+            super(normalizer2Impl);
+            this.onlyContiguous = z;
+        }
+
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        public int getQuickCheck(int i) {
+            return this.impl.getCompQuickCheck(this.impl.getNorm16(i));
+        }
+
+        public boolean hasBoundaryAfter(int i) {
+            return this.impl.hasCompBoundaryAfter(i, this.onlyContiguous);
+        }
+
+        public boolean hasBoundaryBefore(int i) {
+            return this.impl.hasCompBoundaryBefore(i);
+        }
+
+        public boolean isInert(int i) {
+            return this.impl.isCompInert(i, this.onlyContiguous);
+        }
+
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        public boolean isNormalized(CharSequence charSequence) {
+            return this.impl.compose(charSequence, 0, charSequence.length(), this.onlyContiguous, false, new Normalizer2Impl.ReorderingBuffer(this.impl, new StringBuilder(), 5));
+        }
+
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        protected void normalize(CharSequence charSequence, Normalizer2Impl.ReorderingBuffer reorderingBuffer) {
+            this.impl.compose(charSequence, 0, charSequence.length(), this.onlyContiguous, true, reorderingBuffer);
+        }
+
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        protected void normalizeAndAppend(CharSequence charSequence, boolean z, Normalizer2Impl.ReorderingBuffer reorderingBuffer) {
+            this.impl.composeAndAppend(charSequence, z, this.onlyContiguous, reorderingBuffer);
+        }
+
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        public Normalizer.QuickCheckResult quickCheck(CharSequence charSequence) {
+            int iComposeQuickCheck = this.impl.composeQuickCheck(charSequence, 0, charSequence.length(), this.onlyContiguous, false);
+            if ((iComposeQuickCheck & 1) != 0) {
+                return Normalizer.MAYBE;
+            }
+            return (iComposeQuickCheck >>> 1) == charSequence.length() ? Normalizer.YES : Normalizer.NO;
+        }
+
+        public int spanQuickCheckYes(CharSequence charSequence) {
+            return this.impl.composeQuickCheck(charSequence, 0, charSequence.length(), this.onlyContiguous, true) >>> 1;
+        }
+    }
+
+    public static final class DecomposeNormalizer2 extends Normalizer2WithImpl {
+        public DecomposeNormalizer2(Normalizer2Impl normalizer2Impl) {
+            super(normalizer2Impl);
+        }
+
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        public int getQuickCheck(int i) {
+            return this.impl.isDecompYes(this.impl.getNorm16(i)) ? 1 : 0;
+        }
+
+        public boolean hasBoundaryAfter(int i) {
+            return this.impl.hasDecompBoundaryAfter(i);
+        }
+
+        public boolean hasBoundaryBefore(int i) {
+            return this.impl.hasDecompBoundaryBefore(i);
+        }
+
+        public boolean isInert(int i) {
+            return this.impl.isDecompInert(i);
+        }
+
+        /* JADX INFO: Thrown type has an unknown type hierarchy: com.ibm.icu.util.ICUUncheckedIOException */
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        protected void normalize(CharSequence charSequence, Normalizer2Impl.ReorderingBuffer reorderingBuffer) throws ICUUncheckedIOException {
+            this.impl.decompose(charSequence, 0, charSequence.length(), reorderingBuffer);
+        }
+
+        /* JADX INFO: Thrown type has an unknown type hierarchy: com.ibm.icu.util.ICUUncheckedIOException */
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        protected void normalizeAndAppend(CharSequence charSequence, boolean z, Normalizer2Impl.ReorderingBuffer reorderingBuffer) throws ICUUncheckedIOException {
+            this.impl.decomposeAndAppend(charSequence, z, reorderingBuffer);
+        }
+
+        public int spanQuickCheckYes(CharSequence charSequence) {
+            return this.impl.decompose(charSequence, 0, charSequence.length(), null);
+        }
+    }
+
+    public static final class FCDNormalizer2 extends Normalizer2WithImpl {
+        public FCDNormalizer2(Normalizer2Impl normalizer2Impl) {
+            super(normalizer2Impl);
+        }
+
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        public int getQuickCheck(int i) {
+            return this.impl.isDecompYes(this.impl.getNorm16(i)) ? 1 : 0;
+        }
+
+        public boolean hasBoundaryAfter(int i) {
+            return this.impl.hasFCDBoundaryAfter(i);
+        }
+
+        public boolean hasBoundaryBefore(int i) {
+            return this.impl.hasFCDBoundaryBefore(i);
+        }
+
+        public boolean isInert(int i) {
+            return this.impl.isFCDInert(i);
+        }
+
+        /* JADX INFO: Thrown type has an unknown type hierarchy: com.ibm.icu.util.ICUUncheckedIOException */
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        protected void normalize(CharSequence charSequence, Normalizer2Impl.ReorderingBuffer reorderingBuffer) throws ICUUncheckedIOException {
+            this.impl.makeFCD(charSequence, 0, charSequence.length(), reorderingBuffer);
+        }
+
+        /* JADX INFO: Thrown type has an unknown type hierarchy: com.ibm.icu.util.ICUUncheckedIOException */
+        @Override // com.ibm.icu.impl.Norm2AllModes.Normalizer2WithImpl
+        protected void normalizeAndAppend(CharSequence charSequence, boolean z, Normalizer2Impl.ReorderingBuffer reorderingBuffer) throws ICUUncheckedIOException {
+            this.impl.makeFCDAndAppend(charSequence, z, reorderingBuffer);
+        }
+
+        public int spanQuickCheckYes(CharSequence charSequence) {
+            return this.impl.makeFCD(charSequence, 0, charSequence.length(), null);
+        }
+    }
+
+    private static final class NFCSingleton {
+        private static final Norm2AllModesSingleton INSTANCE = new Norm2AllModesSingleton("nfc");
+
+        private NFCSingleton() {
+        }
+    }
+
+    private static final class NFKCSingleton {
+        private static final Norm2AllModesSingleton INSTANCE = new Norm2AllModesSingleton("nfkc");
+
+        private NFKCSingleton() {
+        }
+    }
+
+    private static final class NFKC_CFSingleton {
+        private static final Norm2AllModesSingleton INSTANCE = new Norm2AllModesSingleton("nfkc_cf");
+
+        private NFKC_CFSingleton() {
+        }
+    }
+
+    private static final class NFKC_SCFSingleton {
+        private static final Norm2AllModesSingleton INSTANCE = new Norm2AllModesSingleton("nfkc_scf");
+
+        private NFKC_SCFSingleton() {
+        }
+    }
+
+    public static final class NoopNormalizer2 extends Normalizer2 {
+        public StringBuilder append(StringBuilder sb, CharSequence charSequence) {
+            if (sb == charSequence) {
+                throw new IllegalArgumentException();
+            }
+            sb.append(charSequence);
+            return sb;
+        }
+
+        public String getDecomposition(int i) {
+            return null;
+        }
+
+        public boolean hasBoundaryAfter(int i) {
+            return true;
+        }
+
+        public boolean hasBoundaryBefore(int i) {
+            return true;
+        }
+
+        public boolean isInert(int i) {
+            return true;
+        }
+
+        public boolean isNormalized(CharSequence charSequence) {
+            return true;
+        }
+
+        /* JADX INFO: Thrown type has an unknown type hierarchy: com.ibm.icu.util.ICUUncheckedIOException */
+        public Appendable normalize(CharSequence charSequence, Appendable appendable) throws ICUUncheckedIOException {
+            if (appendable == charSequence) {
+                throw new IllegalArgumentException();
+            }
+            try {
+                return appendable.append(charSequence);
+            } catch (IOException e) {
+                throw new ICUUncheckedIOException(e);
+            }
+        }
+
+        public StringBuilder normalize(CharSequence charSequence, StringBuilder sb) {
+            if (sb == charSequence) {
+                throw new IllegalArgumentException();
+            }
+            sb.setLength(0);
+            sb.append(charSequence);
+            return sb;
+        }
+
+        public StringBuilder normalizeSecondAndAppend(StringBuilder sb, CharSequence charSequence) {
+            if (sb == charSequence) {
+                throw new IllegalArgumentException();
+            }
+            sb.append(charSequence);
+            return sb;
+        }
+
+        public Normalizer.QuickCheckResult quickCheck(CharSequence charSequence) {
+            return Normalizer.YES;
+        }
+
+        public int spanQuickCheckYes(CharSequence charSequence) {
+            return charSequence.length();
+        }
+    }
+
+    private static final class Norm2AllModesSingleton {
+        private Norm2AllModes allModes;
+        private RuntimeException exception;
+
+        private Norm2AllModesSingleton(String str) {
+            try {
+                this.allModes = new Norm2AllModes(new Normalizer2Impl().load(str + ".nrm"));
+            } catch (RuntimeException e) {
+                this.exception = e;
+            }
+        }
+    }
+
+    public static abstract class Normalizer2WithImpl extends Normalizer2 {
+        public final Normalizer2Impl impl;
+
+        public Normalizer2WithImpl(Normalizer2Impl normalizer2Impl) {
+            this.impl = normalizer2Impl;
+        }
+
+        public StringBuilder append(StringBuilder sb, CharSequence charSequence) {
+            return normalizeSecondAndAppend(sb, charSequence, false);
+        }
+
+        public int composePair(int i, int i2) {
+            return this.impl.composePair(i, i2);
+        }
+
+        public int getCombiningClass(int i) {
+            Normalizer2Impl normalizer2Impl = this.impl;
+            return normalizer2Impl.getCC(normalizer2Impl.getNorm16(i));
+        }
+
+        public String getDecomposition(int i) {
+            return this.impl.getDecomposition(i);
+        }
+
+        public abstract int getQuickCheck(int i);
+
+        public String getRawDecomposition(int i) {
+            return this.impl.getRawDecomposition(i);
+        }
+
+        public boolean isNormalized(CharSequence charSequence) {
+            return charSequence.length() == spanQuickCheckYes(charSequence);
+        }
+
+        /* JADX INFO: Thrown type has an unknown type hierarchy: com.ibm.icu.util.ICUUncheckedIOException */
+        public Appendable normalize(CharSequence charSequence, Appendable appendable) throws ICUUncheckedIOException {
+            if (appendable == charSequence) {
+                throw new IllegalArgumentException();
+            }
+            Normalizer2Impl.ReorderingBuffer reorderingBuffer = new Normalizer2Impl.ReorderingBuffer(this.impl, appendable, charSequence.length());
+            normalize(charSequence, reorderingBuffer);
+            reorderingBuffer.flush();
+            return appendable;
+        }
+
+        public StringBuilder normalize(CharSequence charSequence, StringBuilder sb) {
+            if (sb == charSequence) {
+                throw new IllegalArgumentException();
+            }
+            sb.setLength(0);
+            normalize(charSequence, new Normalizer2Impl.ReorderingBuffer(this.impl, sb, charSequence.length()));
+            return sb;
+        }
+
+        protected abstract void normalize(CharSequence charSequence, Normalizer2Impl.ReorderingBuffer reorderingBuffer);
+
+        protected abstract void normalizeAndAppend(CharSequence charSequence, boolean z, Normalizer2Impl.ReorderingBuffer reorderingBuffer);
+
+        public StringBuilder normalizeSecondAndAppend(StringBuilder sb, CharSequence charSequence) {
+            return normalizeSecondAndAppend(sb, charSequence, true);
+        }
+
+        public StringBuilder normalizeSecondAndAppend(StringBuilder sb, CharSequence charSequence, boolean z) {
+            if (sb == charSequence) {
+                throw new IllegalArgumentException();
+            }
+            normalizeAndAppend(charSequence, z, new Normalizer2Impl.ReorderingBuffer(this.impl, sb, sb.length() + charSequence.length()));
+            return sb;
+        }
+
+        public Normalizer.QuickCheckResult quickCheck(CharSequence charSequence) {
+            return isNormalized(charSequence) ? Normalizer.YES : Normalizer.NO;
+        }
+    }
+
+    private Norm2AllModes(Normalizer2Impl normalizer2Impl) {
+        this.impl = normalizer2Impl;
+        this.comp = new ComposeNormalizer2(normalizer2Impl, false);
+        this.decomp = new DecomposeNormalizer2(normalizer2Impl);
+        this.fcd = new FCDNormalizer2(normalizer2Impl);
+        this.fcc = new ComposeNormalizer2(normalizer2Impl, true);
+    }
+
+    public static Normalizer2 getFCDNormalizer2() {
+        return getNFCInstance().fcd;
+    }
+
+    public static Norm2AllModes getInstance(ByteBuffer byteBuffer, String str) {
+        Norm2AllModesSingleton norm2AllModesSingleton;
+        if (byteBuffer == null) {
+            if (str.equals("nfc")) {
+                norm2AllModesSingleton = NFCSingleton.INSTANCE;
+            } else if (str.equals("nfkc")) {
+                norm2AllModesSingleton = NFKCSingleton.INSTANCE;
+            } else {
+                norm2AllModesSingleton = str.equals("nfkc_cf") ? NFKC_CFSingleton.INSTANCE : null;
+            }
+            if (norm2AllModesSingleton != null) {
+                if (norm2AllModesSingleton.exception == null) {
+                    return norm2AllModesSingleton.allModes;
+                }
+                throw norm2AllModesSingleton.exception;
+            }
+        }
+        return cache.getInstance(str, byteBuffer);
+    }
+
+    private static Norm2AllModes getInstanceFromSingleton(Norm2AllModesSingleton norm2AllModesSingleton) {
+        if (norm2AllModesSingleton.exception == null) {
+            return norm2AllModesSingleton.allModes;
+        }
+        throw norm2AllModesSingleton.exception;
+    }
+
+    public static Normalizer2WithImpl getN2WithImpl(int i) {
+        if (i == 0) {
+            return getNFCInstance().decomp;
+        }
+        if (i == 1) {
+            return getNFKCInstance().decomp;
+        }
+        if (i == 2) {
+            return getNFCInstance().comp;
+        }
+        if (i != 3) {
+            return null;
+        }
+        return getNFKCInstance().comp;
+    }
+
+    public static Norm2AllModes getNFCInstance() {
+        return getInstanceFromSingleton(NFCSingleton.INSTANCE);
+    }
+
+    public static Norm2AllModes getNFKCInstance() {
+        return getInstanceFromSingleton(NFKCSingleton.INSTANCE);
+    }
+
+    public static Norm2AllModes getNFKC_CFInstance() {
+        return getInstanceFromSingleton(NFKC_CFSingleton.INSTANCE);
+    }
+
+    public static Norm2AllModes getNFKC_SCFInstance() {
+        return getInstanceFromSingleton(NFKC_SCFSingleton.INSTANCE);
+    }
+}

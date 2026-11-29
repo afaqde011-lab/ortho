@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="15.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/relative_title" android:background="@drawable/sub_media" android:layout_width="wrap_content" android:layout_height="100.0dp" />
+    <ScrollView android:id="@id/scrollView1" android:scrollbars="none" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-12.0dp">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <ImageView android:id="@id/images" android:background="@drawable/sub_media_krot" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="80.0dp" android:layout_marginLeft="-3.0dp" android:layout_marginRight="50.0dp" android:contentDescription="كروت معايدة وتهنئة" />
+            <ImageView android:id="@id/radio" android:background="@drawable/sub_me_radio_selector" android:layout_width="wrap_content" android:layout_height="80.0dp" android:layout_marginLeft="-3.0dp" android:layout_marginTop="-14.0dp" android:layout_marginRight="50.0dp" android:contentDescription="رأديو أرثوذكسى" />
+            <ImageView android:id="@id/channal" android:background="@drawable/sub_me_channel_selector" android:layout_width="wrap_content" android:layout_height="80.0dp" android:layout_marginLeft="-3.0dp" android:layout_marginTop="-14.0dp" android:layout_marginRight="50.0dp" android:contentDescription="قناة اليوتيوب" />
+            <ImageView android:id="@id/games" android:background="@drawable/sub_me_games_selector" android:layout_width="wrap_content" android:layout_height="80.0dp" android:layout_marginLeft="-3.0dp" android:layout_marginTop="-14.0dp" android:layout_marginRight="50.0dp" android:contentDescription="الألعاب" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

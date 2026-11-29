@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/root" android:background="@drawable/bg_card" android:paddingBottom="2.0dp" android:layout_width="match_parent" android:layout_height="@dimen/note_item_min_height"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:pixlui="http://schemas.android.com/apk/com.neopixl.pixlui">
+    <LinearLayout android:orientation="horizontal" android:id="@id/card_layout" android:layout_width="match_parent" android:layout_height="match_parent" android:minHeight="@dimen/note_item_min_height_inner">
+        <View android:id="@id/category_marker" android:background="@null" android:layout_width="7.0dp" android:layout_height="match_parent" android:minHeight="@dimen/note_item_min_height_inner" />
+        <LinearLayout android:orientation="vertical" android:paddingLeft="6.0dp" android:paddingTop="7.0dp" android:paddingRight="16.0dp" android:paddingBottom="7.0dp" android:layout_width="0.0dp" android:layout_height="match_parent" android:minHeight="@dimen/note_item_min_height_inner" android:layout_weight="1.0" android:paddingStart="6.0dp" android:paddingEnd="16.0dp">
+            <TextView android:textAppearance="@style/Text.Big" android:layout_gravity="start|top" android:id="@id/note_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" />
+            <TextView android:textAppearance="@style/Text.Normal" android:layout_gravity="center_vertical" android:id="@id/note_content" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="0.0dp" android:maxLines="@integer/textview_max_lines_expanded" android:layout_weight="1.0" />
+            <LinearLayout android:layout_gravity="start|bottom" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:alpha="0.6">
+                <TextView android:textAppearance="@style/Text.Small" android:gravity="start|bottom" android:layout_gravity="start|bottom" android:id="@id/note_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="15.0dp" android:layout_marginEnd="15.0dp" />
+                <ImageView android:layout_gravity="end|bottom" android:id="@id/alarmIcon" android:visibility="gone" android:layout_width="15.0dp" android:layout_height="15.0dp" android:src="@null" android:contentDescription="@string/note_reminder_symbol" />
+                <ImageView android:layout_gravity="end|bottom" android:id="@id/locationIcon" android:visibility="gone" android:layout_width="15.0dp" android:layout_height="15.0dp" android:src="@null" />
+                <ImageView android:layout_gravity="end|bottom" android:id="@id/archivedIcon" android:visibility="gone" android:layout_width="15.0dp" android:layout_height="15.0dp" android:src="@null" />
+                <ImageView android:layout_gravity="end|bottom" android:id="@id/lockedIcon" android:visibility="gone" android:layout_width="15.0dp" android:layout_height="15.0dp" android:src="@null" />
+            </LinearLayout>
+        </LinearLayout>
+        <it.orsozoxi.android.orsonotes.models.views.SquareImageView android:layout_gravity="center_vertical" android:id="@id/attachmentThumbnail" android:layout_width="@dimen/note_item_min_height_inner" android:layout_height="match_parent" android:contentDescription="@string/note_thumbnail" />
+    </LinearLayout>
+</FrameLayout>

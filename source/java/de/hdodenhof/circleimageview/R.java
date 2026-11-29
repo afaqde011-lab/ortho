@@ -1,0 +1,32 @@
+package de.hdodenhof.circleimageview;
+
+/* JADX INFO: loaded from: C:\Users\Design9.AFAQ\Documents\Codex\arco\bin\dex\classes5.dex */
+public final class R {
+
+    public static final class attr {
+        public static final int civ_border_color = 0x7f0400ed;
+        public static final int civ_border_overlay = 0x7f0400ee;
+        public static final int civ_border_width = 0x7f0400ef;
+        public static final int civ_circle_background_color = 0x7f0400f0;
+        public static final int civ_fill_color = 0x7f0400f1;
+
+        private attr() {
+        }
+    }
+
+    public static final class styleable {
+        public static final int[] CircleImageView = {R.attr.civ_border_color, R.attr.civ_border_overlay, R.attr.civ_border_width, R.attr.civ_circle_background_color, R.attr.civ_fill_color, 2130969647};
+        public static final int CircleImageView_civ_border_color = 0x00000000;
+        public static final int CircleImageView_civ_border_overlay = 0x00000001;
+        public static final int CircleImageView_civ_border_width = 0x00000002;
+        public static final int CircleImageView_civ_circle_background_color = 0x00000003;
+        public static final int CircleImageView_civ_fill_color = 0x00000004;
+        public static final int CircleImageView_name = 0x00000005;
+
+        private styleable() {
+        }
+    }
+
+    private R() {
+    }
+}

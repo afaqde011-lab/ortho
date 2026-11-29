@@ -30,6 +30,29 @@ object LocalRepository {
         Reading("صلاة باكر من الأجبية", "agpya_bakr"),
     )
 
+    // Verbatim from the APK's res/values/arrays.xml -> string-array name="agby"
+    val agpyaPrayers = listOf(
+        "صلاة باكر",
+        "صلاة الساعة الثالثة",
+        "صلاة الساعة السادسة",
+        "صلاة الساعة التاسعة",
+        "صلاة الغروب",
+        "صلاة النوم",
+        "صلاة الخدمة الأولى",
+        "صلاة الخدمة الثانية",
+        "صلاة الخدمة الثالثة",
+        "صلاة الستار",
+    )
+
+    // Part names present in the APK's res/values/strings.xml
+    val agpyaParts = listOf(
+        "مزمور",
+        "مزمور باكر",
+        "إنجيل باكر",
+        "الإنجيل",
+        "الصلوات",
+    )
+
     val katamars = listOf(
         Reading("قطمارس الآحاد", "e_katamars_a7ad"),
         Reading("قطمارس الأيام", "e_katamars_ayam"),
